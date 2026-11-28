@@ -11,7 +11,8 @@ from app.services.keyword_matcher import keyword_score
 from app.services.ranking import rank_opportunities, student_text
 from app.services.semantic_matcher import HAS_MODEL
 
-K = 5
+import os
+K = int(os.environ.get("EVAL_K", "5"))
 EVAL_DIR = Path(__file__).resolve().parent
 
 
