@@ -12,7 +12,7 @@ opportunity_id,title,source_url,gold_degree_level,gold_min_cgpa,gold_min_ielts
 11,International Graduate Admission in Computer Science 2027,https://cs.pku.edu.cn/info/1179/6770.htm,masters,NONE,6.5
 12,International Graduate Admission in Computer Science 2027,https://cs.pku.edu.cn/info/1179/6770.htm,phd,NONE,6.5
 13,MSc Computing Science – Cyber Security and AI specialisation,https://www.ru.nl/en/education/masters/cyber-security-and-ai/admission-and-application,masters,NONE,NONE
-14,Master in Analytics and Artificial Intelligence (September 2027 intake),https://esmt.berlin/master-programs/master-analytics-artificial-intelligence/admissions,masters,NONE,8
+14,Master in Analytics and Artificial Intelligence (September 2027 intake),https://esmt.berlin/master-programs/master-analytics-artificial-intelligence/admissions,masters,NONE,7.0
 15,Erasmus Mundus Joint Master in Artificial Intelligence (EMAI) – self-funded application,https://www.upf.edu/web/emai/access-admission,masters,NONE,NONE
 16,Global Korea Scholarship for Graduate Degrees (GKS-G),https://studyinkorea.go.kr/,masters,NONE,NONE
 17,Global Korea Scholarship for Graduate Degrees (GKS-G),https://studyinkorea.go.kr/,phd,NONE,NONE
@@ -24,7 +24,7 @@ opportunity_id,title,source_url,gold_degree_level,gold_min_cgpa,gold_min_ielts
 23,Citizen-Centred Artificial Intelligence PhD,https://ccai-cdt.ac.uk/apply/,phd,NONE,6.5
 24,Funded PhD Studentships in Computer Science and Software Engineering,https://university.open.ac.uk/employment/funded-phd-studentship-computer-science-information-technology-and-software-engineering,phd,NONE,NONE
 25,Sussex AI PhD Studentships,https://www.sussex.ac.uk/study/fees-funding/phd-funding/view/1807-Sussex-AI-PhD-Studentships,phd,NONE,NONE
-26,AI for Nature: Multimodal and Agentic AI PhD,https://www.lboro.ac.uk/study/postgraduate/research-degrees/phd-opportunities/ai-for-nature/,phd,3.6,NONE
+26,AI for Nature: Multimodal and Agentic AI PhD,https://www.lboro.ac.uk/study/postgraduate/research-degrees/phd-opportunities/ai-for-nature/,phd,NONE,NONE
 27,Oxford-UBS Centre Applied AI DPhil Studentship,https://algo.cs.ox.ac.uk/admissions/graduate/Computer_Science_DPhil_Call_for_Applications.pdf,phd,NONE,NONE
 28,Efficient and Adaptive AI PhD Studentship,https://www.ucl.ac.uk/engineering/4-year-fully-funded-studentship-efficient-and-adaptive-ai,phd,NONE,NONE
 29,Foundational AI PhD Studentship,https://www.ucl.ac.uk/engineering/fully-funded-phd-studentship-foundational-ai,phd,NONE,NONE
@@ -44,7 +44,7 @@ opportunity_id,title,source_url,gold_degree_level,gold_min_cgpa,gold_min_ielts
 43,Artificial Intelligence MSc,https://www.rug.nl/masters/artificial-intelligence/?lang=en,masters,NONE,NONE
 44,Artificial Intelligence MSc,https://www.dundee.ac.uk/postgraduate/artificial-intelligence/how-to-apply,masters,NONE,NONE
 45,Computer Science with AI and Machine Learning MSc,https://warwick.ac.uk/study/postgraduate/courses/msc-computer-science-artificial-intelligence-machine-learning/,masters,NONE,6.5
-46,Master in Analytics and Artificial Intelligence,https://esmt.berlin/master-programs/master-analytics-artificial-intelligence/admissions,masters,NONE,8
+46,Master in Analytics and Artificial Intelligence,https://esmt.berlin/master-programs/master-analytics-artificial-intelligence/admissions,masters,NONE,7.0
 47,Artificial Intelligence MSc,https://www.manchester.ac.uk/study/masters/courses/list/21574/msc-artificial-intelligence/,masters,NONE,7.0
 48,Artificial Intelligence MSc,https://www.surrey.ac.uk/postgraduate/artificial-intelligence-msc,masters,NONE,6.5
 49,Artificial Intelligence MSc,https://www.bath.ac.uk/courses/postgraduate-2027/taught-postgraduate-courses/msc-artificial-intelligence/,masters,2.7,6.5
