@@ -1,0 +1,29 @@
+Profiles: 20, opportunities verified: 50
+
+Extraction accuracy (stored value vs official page)
+  degree level  50/50 = 1.000
+  min CGPA      48/50 = 0.960
+  min IELTS     39/50 = 0.780
+
+Requirement-level status (all requirements pooled)
+status               support       P       R      F1
+satisfied                683   1.000   0.767   0.868
+not_satisfied            617   1.000   0.836   0.911
+unclear                    0       -       -       -
+not_provided            1700   0.867   1.000   0.929
+accuracy = 0.913  (n = 3000)
+
+  accuracy for degree level 1.000
+  accuracy for CGPA         0.960
+  accuracy for IELTS        0.780
+
+Overall status
+status               support       P       R      F1
+satisfied                  5       -   0.000       -
+not_satisfied            563   1.000   0.913   0.955
+needs_verification       432   0.889   1.000   0.941
+accuracy = 0.946  (n = 1000)
+
+Confusion (gold -> system), requirement-level:
+  gold=not_satisfied  system=not_provided   count=101
+  gold=satisfied      system=not_provided   count=159
