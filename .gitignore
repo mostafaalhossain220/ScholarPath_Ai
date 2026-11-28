@@ -3,4 +3,5 @@ venv/
 instance/
 *.db
 __pycache__/
-*.pyc
+*.pyceval/gold_skipped.txt
+eval/gold_skipped.txt

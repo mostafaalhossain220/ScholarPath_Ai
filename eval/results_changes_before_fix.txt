@@ -1,0 +1,10 @@
+Cases: 20  (meaningful: 10, noise: 10)
+Case level   TP=9 FP=1 FN=1 TN=9
+  precision=0.900  recall=0.900  F1=0.900
+Category level (case x category)  TP=10 FP=1 FN=1
+  precision=0.909  recall=0.909  F1=0.909
+Noise cases routed to manual review ('other'): 1
+
+Mismatches:
+  - deadline wording 'close on': gold=['deadline'] system=[] review_flag=False
+  - reworded, same meaning: gold=[] system=['eligibility'] review_flag=False

@@ -38,3 +38,32 @@ summarize("Overall", {"all": rows})
 print("strict  = ok / total            (evidence correctness)")
 print("lenient = (ok + weak) / total")
 print("unsupported-evidence rate (strict) = 1 - strict")
+
+# ---- unsupported-claim rate with 95% Wilson interval ----
+from math import sqrt
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = p + z * z / (2 * n)
+    m = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return ((c - m) / d, (c + m) / d)
+
+def rates(title, groups):
+    print(title)
+    print(f"{'group':<18}{'n':>5}{'unsupported':>13}{'rate':>8}{'95% CI':>18}{'weak rate':>11}")
+    for name, items in sorted(groups.items()):
+        n = len(items)
+        c = Counter(r["verdict"] for r in items)
+        weak = c.get("weak", 0)
+        bad = n - c.get("ok", 0) - weak
+        lo, hi = wilson(bad, n)
+        print(f"{name:<18}{n:>5}{bad:>13}{bad / n:>8.3f}{f'[{lo:.3f}, {hi:.3f}]':>18}{weak / n:>11.3f}")
+    print()
+
+print("\n=== Unsupported-claim rate (verdict not ok and not weak) ===")
+rates("By method", by_method)
+rates("By requirement", by_req)
+rates("Overall", {"all": rows})
