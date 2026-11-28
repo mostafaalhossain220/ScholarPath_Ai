@@ -202,7 +202,7 @@ CATEGORY_RULES = (
         r"closed|no longer|not (currently )?accepting|now open|applications? (are |is )?(open|closed)"
         r"|opens? (on|in)|cancel|suspend|postpone|withdrawn|filled", re.I)),
     ("deadline", re.compile(
-        r"deadline|apply by|closing date|closes|due date|application (period|window)|submission date"
+        r"deadline|apply by|closing date|closes|clos(?:e|ing) (?:on|by|at)|due date|application (period|window)|submission date"
         r"|must be received|no later than", re.I)),
     ("eligibility", re.compile(
         r"eligib|requirement|cgpa|gpa|ielts|toefl|duolingo|citizen|nationality|degree|qualif"
