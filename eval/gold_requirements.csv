@@ -1,5 +1,5 @@
 opportunity_id,title,source_url,gold_degree_level,gold_min_cgpa,gold_min_ielts
-1,SI Scholarship for Global Professionals,https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/,masters,0,0
+1,SI Scholarship for Global Professionals,https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/,masters,NONE,NONE
 2,PhD in Computer Science,https://computing.vanderbilt.edu/csphd/,phd,NONE,NONE
 3,PhD in Data Science,https://cds.nyu.edu/academics/phd/,phd,NONE,NONE
 4,PhD in Computer Science,https://www.cs.stonybrook.edu/node/73638,phd,NONE,NONE
