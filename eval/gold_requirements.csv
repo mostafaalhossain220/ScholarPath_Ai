@@ -30,8 +30,8 @@ opportunity_id,title,source_url,gold_degree_level,gold_min_cgpa,gold_min_ielts
 29,Foundational AI PhD Studentship,https://www.ucl.ac.uk/engineering/fully-funded-phd-studentship-foundational-ai,phd,NONE,NONE
 30,Trustworthy AI for Software Testing PhD Studentship,https://sheffield.ac.uk/cs/postgraduate/studentships,phd,NONE,NONE
 31,MSc Data Science,https://sds.cuhk.edu.cn/en/article/2462,masters,NONE,6.5
-32,MSc Financial Engineering,https://sds.cuhk.edu.cn/en/article/2462,masters,NONE,NONE
-33,MSc Computer Science,https://sds.cuhk.edu.cn/en/article/2462,masters,NONE,NONE
+32,MSc Financial Engineering,https://sds.cuhk.edu.cn/en/article/2462,masters,NONE,6.5
+33,MSc Computer Science,https://sds.cuhk.edu.cn/en/article/2462,masters,NONE,6.5
 34,MSc Statistics,https://sds.cuhk.edu.cn/en/article/2462,masters,NONE,6.5
 35,MSc Artificial Intelligence,https://gs.cuhk.edu.cn/en/node/403,masters,NONE,NONE
 36,MSc Artificial Intelligence Applied to Society,https://www.centralesupelec.fr/en/programmes/master-science-artificial-intelligence,masters,NONE,6.5
