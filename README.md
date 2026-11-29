@@ -163,3 +163,21 @@ flask --app run check-sources --id 5
 * Uncategorised changes are marked **Needs manual review**. Detections are advisory, so always confirm on the official page.
 * To run it automatically, schedule the same command (cron, or a PythonAnywhere *Scheduled task*), e.g. once a day.
 
+
+---
+
+## Email alerts and scheduled monitoring
+
+Students switch alerts on at **/alerts/** (off by default). They can receive (a) changes found on the official pages of opportunities they saved and (b) new opportunities, added after they switched it on, that match their profile. One digest email per student; an item is never emailed twice; failed sends are retried on the next run.
+
+```bash
+flask --app run init-db                 # one-time: adds alert_preferences and alert_log
+flask --app run send-alerts --dry-run   # show the emails without sending
+flask --app run send-alerts             # send waiting alerts
+flask --app run monitor-cycle           # check pages, then send alerts (use in a scheduler)
+flask --app run monitor-loop --every-minutes 1440   # repeat by itself until Ctrl+C
+```
+
+Email settings go in `.env` (see `.env.example`): `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` (`starttls`, `ssl` or `none`), `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `APP_BASE_URL`. For Gmail use an *app password*, never your real password. Never commit `.env`.
+
+Schedule `monitor-cycle` once a day (Windows Task Scheduler, cron, or a PythonAnywhere scheduled task). PythonAnywhere free accounts block most outside connections, so use a paid plan or demo the email locally.

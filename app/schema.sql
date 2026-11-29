@@ -114,3 +114,32 @@ CREATE TABLE IF NOT EXISTS source_changes (
 
 CREATE INDEX IF NOT EXISTS idx_changes_opportunity
 ON source_changes (opportunity_id, id);
+
+-- Email alerts (FR-13): each student's choices (opt-in, off by default).
+CREATE TABLE IF NOT EXISTS alert_preferences (
+    user_id            INTEGER PRIMARY KEY,
+    enabled            INTEGER NOT NULL DEFAULT 0,
+    notify_changes     INTEGER NOT NULL DEFAULT 1,
+    notify_new_matches INTEGER NOT NULL DEFAULT 0,
+    change_types       TEXT NOT NULL DEFAULT 'deadline,eligibility,funding,status',
+    enabled_at         TEXT,
+    match_after_id     INTEGER NOT NULL DEFAULT 0,
+    last_test_at       TEXT,
+    updated_at         TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+-- Every email attempt. A sent item is never sent to the same student again.
+CREATE TABLE IF NOT EXISTS alert_log (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL,
+    kind         TEXT NOT NULL CHECK (kind IN ('change', 'new_match', 'test')),
+    ref_id       INTEGER,
+    status       TEXT NOT NULL CHECK (status IN ('sent', 'failed')),
+    detail       TEXT,
+    attempted_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_alert_log_item
+ON alert_log (user_id, kind, ref_id) WHERE ref_id IS NOT NULL;
