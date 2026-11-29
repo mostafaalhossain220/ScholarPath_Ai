@@ -5,3 +5,4 @@ instance/
 __pycache__/
 *.pyceval/gold_skipped.txt
 eval/gold_skipped.txt
+eval/old/
