@@ -42,6 +42,17 @@
         <i class="bi bi-building me-1"></i>{{ item.provider }}
         <span class="mx-1">·</span><i class="bi bi-geo-alt me-1"></i>{{ item.country or "Country not provided" }}
       </div>
+      <div class="pick-meta mt-1">
+        <i class="bi bi-clock-history me-1"></i>Last checked:
+        {{ item.auto_checked_at ~ " UTC (automatic)" if item.auto_checked_at else (item.last_checked or "unknown") }}
+      </div>
+      {% if item.change_count %}
+      <a class="chip chip-brand mt-2 d-inline-flex text-decoration-none"
+         href="{{ url_for('opportunities.detail', opportunity_id=item.opportunity_id) }}#monitoring"
+         title="{{ item.latest_change }}">
+        <i class="bi bi-arrow-repeat me-1"></i>{{ item.change_count }} {{ "change" if item.change_count == 1 else "changes" }} detected
+      </a>
+      {% endif %}
     </div>
     <div class="track-deadline">
       <small>Deadline</small>

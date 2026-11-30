@@ -68,6 +68,7 @@
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('saved.') }}" href="{{ url_for('saved.tracker') }}"><i class="bi bi-bookmark-heart"></i> Tracker</a></li>
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('cv.') }}" href="{{ url_for('cv.upload') }}"><i class="bi bi-file-earmark-person"></i> CV upload</a></li>
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('changes.') }}" href="{{ url_for('changes.updates') }}"><i class="bi bi-arrow-repeat"></i> Updates</a></li>
+                <li><a class="sp-nav-link {{ 'active' if ep.startswith('alerts.') }}" href="{{ url_for('alerts.settings') }}"><i class="bi bi-bell"></i> Alerts</a></li>
               </ul>
               {% else %}
               <ul class="sp-nav-links">
@@ -102,6 +103,7 @@
                     <hr class="dropdown-divider">
                     <a class="dropdown-item {{ 'active' if ep.startswith('profile.') }}" href="{{ url_for('profile.edit') }}"><i class="bi bi-person-vcard"></i> My profile</a>
                     <a class="dropdown-item {{ 'active' if ep.startswith('saved.') }}" href="{{ url_for('saved.tracker') }}"><i class="bi bi-bookmark-heart"></i> My tracker</a>
+                    <a class="dropdown-item {{ 'active' if ep.startswith('alerts.') }}" href="{{ url_for('alerts.settings') }}"><i class="bi bi-bell"></i> Email alerts</a>
                     <hr class="dropdown-divider">
                     <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
