@@ -37,7 +37,7 @@
                placeholder="Search by keyword: machine learning, cybersecurity, robotics…">
       </div>
       <div class="row g-3 align-items-end">
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-2">
           <label class="form-label" for="degree_input">Degree level</label>
           <div class="custom-autocomplete-wrap">
             <input type="hidden" id="degree" name="degree" value="{{ filters.degree }}">
@@ -47,7 +47,7 @@
             <div class="autocomplete-dropdown" id="degree-dropdown"></div>
           </div>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-2">
           <label class="form-label" for="country">Country</label>
           <div class="custom-autocomplete-wrap">
             <input class="form-control autocomplete-input" id="country" name="country" value="{{ filters.country }}"
@@ -58,6 +58,14 @@
         <div class="col-6 col-md-2">
           <label class="form-label" for="field">Field</label>
           <input class="form-control" id="field" name="field" value="{{ filters.field }}" placeholder="Computer Science">
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label" for="funding">Funding</label>
+          <select class="form-select" id="funding" name="funding">
+            <option value="" {{ 'selected' if not filters.funding }}>Any</option>
+            <option value="full" {{ 'selected' if filters.funding == 'full' }}>Fully funded</option>
+            <option value="listed" {{ 'selected' if filters.funding == 'listed' }}>Funding details listed</option>
+          </select>
         </div>
         <div class="col-6 col-md-2">
           <label class="form-label" for="deadline_before">Deadline before</label>
@@ -87,6 +95,7 @@
   </div>
   <div class="sp-fineprint"><i class="bi bi-sort-down me-1"></i>Sorted by closest deadline</div>
 </div>
+<p class="sp-fineprint mb-3"><i class="bi bi-shield-check me-1"></i>Details were collected from official pages and can change. Always confirm on the provider's page before applying.</p>
 
 {% if opportunities %}
 <div class="opp-grid mb-4">
@@ -113,6 +122,11 @@
       <div class="opp-provider mt-1"><i class="bi bi-building me-1"></i>{{ o.provider }}</div>
     </div>
     <div class="opp-funding"><i class="bi bi-cash-coin me-1"></i>{{ (o.funding or "Funding details not provided")|truncate(110) }}</div>
+    <div class="opp-source pick-meta">
+      <span><i class="bi bi-link-45deg"></i> {{ (o.source_url.split('/')[2] if o.source_url and '//' in o.source_url else o.source_url) or "Source not listed" }}</span>
+      <span class="mx-1">·</span>
+      <span><i class="bi bi-clock-history"></i> Checked {{ o.last_checked or "unknown" }}</span>
+    </div>
     <div class="opp-foot">
       <span><i class="bi bi-geo-alt me-1"></i>{{ o.country or "Global" }}</span>
       <span class="opp-cta">View details <i class="bi bi-arrow-right"></i></span>

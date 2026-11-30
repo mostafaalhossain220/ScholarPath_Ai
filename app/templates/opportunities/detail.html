@@ -164,6 +164,39 @@
   </div>
 </div>
 
+{# ================= PhD research fit ================= #}
+{% if is_phd and g.user %}
+<div class="card sp-panel mb-4 reveal" id="research-fit">
+  <h2 class="sp-panel-title mb-3"><span class="sp-icon-badge is-violet"><i class="bi bi-diagram-3"></i></span> PhD research fit</h2>
+  {% if research_fit %}
+    {% set rf = research_fit %}
+    {% if rf.matches %}
+    <p class="mb-2 small">Closeness of your research interests to this project:
+      <span class="chip chip-brand">{{ rf.label|capitalize }}</span>
+      <span class="text-muted">({{ "%.2f"|format(rf.score) }})</span></p>
+    {% endif %}
+    {% if rf.shared_terms %}
+    <p class="mb-2 small"><strong>Shared research words:</strong> {{ rf.shared_terms|join(", ") }}</p>
+    {% endif %}
+    {% if rf.skills_overlap %}
+    <p class="mb-2 small"><strong>Your skills mentioned in the project:</strong> {{ rf.skills_overlap|join(", ") }}</p>
+    {% endif %}
+    {% if not rf.shared_terms and not rf.skills_overlap and not rf.matches %}
+    <p class="mb-2 small">No clear overlap was found between your research interests and this project's text.</p>
+    {% endif %}
+    {% for m in rf.matches %}
+    <blockquote class="evidence-quote mb-2 small">&ldquo;{{ m.sentence }}&rdquo;
+      <span class="pick-meta d-block mt-1">Most related project sentence ({{ "%.2f"|format(m.score) }})</span></blockquote>
+    {% endfor %}
+    <p class="mb-0 pick-meta">Automatic comparison of your interests with the advertised text. It does not judge your chances.</p>
+  {% elif not has_profile %}
+    <p class="mb-0 small">Add your research interests in <a href="{{ url_for('profile.edit') }}">My profile</a> to see how well they fit this project.</p>
+  {% else %}
+    <p class="mb-0 small">Add research interests to <a href="{{ url_for('profile.edit') }}">your profile</a>, or this project has no description to compare with.</p>
+  {% endif %}
+</div>
+{% endif %}
+
 {# ================= Source monitoring (change detection) ================= #}
 <div class="card sp-panel mb-4 reveal" id="monitoring">
   <h2 class="sp-panel-title mb-3"><span class="sp-icon-badge is-violet"><i class="bi bi-arrow-repeat"></i></span> Official page monitoring</h2>

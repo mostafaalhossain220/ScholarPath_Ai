@@ -26,7 +26,13 @@ def tracker():
     rows = db.execute(
         f"""
         SELECT s.id, s.status, s.note, o.id AS opportunity_id, o.title, o.provider,
-               o.degree_level, o.country, o.deadline
+               o.degree_level, o.country, o.deadline, o.last_checked,
+               (SELECT MAX(c.checked_at) FROM source_checks c
+                 WHERE c.opportunity_id = o.id
+                   AND c.outcome IN ('baseline', 'unchanged', 'changed', 'minor')) AS auto_checked_at,
+               (SELECT COUNT(*) FROM source_changes ch WHERE ch.opportunity_id = o.id) AS change_count,
+               (SELECT ch.summary FROM source_changes ch WHERE ch.opportunity_id = o.id
+                 ORDER BY ch.id DESC LIMIT 1) AS latest_change
         FROM saved_opportunities s
         JOIN opportunities o ON o.id = s.opportunity_id
         WHERE {" AND ".join(conditions)}

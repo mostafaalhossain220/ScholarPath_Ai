@@ -2,6 +2,7 @@ from flask import Blueprint, abort, g, render_template, request
 
 from app.db import get_db
 from app.services.eligibility import check_eligibility
+from app.services.research_fit import get_research_fit
 from app.services.monitoring import (
     CHANGE_LABELS, last_check_for_opportunity, recent_changes_for_opportunity)
 
@@ -17,6 +18,7 @@ def list_opportunities():
         "field": request.args.get("field", "").strip(),
         "deadline_before": request.args.get("deadline_before", "").strip(),
         "upcoming": request.args.get("upcoming", "").strip(),
+        "funding": request.args.get("funding", "").strip(),
     }
 
     conditions = []
@@ -41,6 +43,11 @@ def list_opportunities():
     if filters["deadline_before"]:
         conditions.append("deadline <= ?")
         params.append(filters["deadline_before"])
+    if filters["funding"] == "full":
+        # Funding is free text; count it as fully funded only when it starts that way.
+        conditions.append("(funding LIKE 'Fully funded%' OR funding LIKE 'Full %')")
+    elif filters["funding"] == "listed":
+        conditions.append("(funding IS NOT NULL AND TRIM(funding) != '')")
     if filters["upcoming"] == "1":
         conditions.append("deadline >= date('now')")
 
@@ -51,7 +58,8 @@ def list_opportunities():
     db = get_db()
     rows = db.execute(
         f"""
-        SELECT id, title, provider, type, degree_level, country, funding, deadline
+        SELECT id, title, provider, type, degree_level, country, funding, deadline,
+               source_url, last_checked
         FROM opportunities
         {where}
         ORDER BY deadline IS NULL, deadline ASC
@@ -75,6 +83,7 @@ def detail(opportunity_id):
     saved = None
     # Requirement-by-requirement check against the user's saved profile (rule-based).
     eligibility = None
+    research_fit = None
     has_profile = False
     if g.user:
         saved = db.execute(
@@ -87,12 +96,15 @@ def detail(opportunity_id):
         if profile is not None:
             has_profile = True
             eligibility = check_eligibility(profile, opportunity)
+            research_fit = get_research_fit(dict(profile), opportunity)
     return render_template(
         "opportunities/detail.html",
         o=opportunity,
         saved=saved,
         eligibility=eligibility,
         has_profile=has_profile,
+        research_fit=research_fit,
+        is_phd=opportunity["degree_level"] == "phd",
         recent_changes=recent_changes_for_opportunity(db, opportunity_id),
         last_check=last_check_for_opportunity(db, opportunity_id),
         change_labels=CHANGE_LABELS,

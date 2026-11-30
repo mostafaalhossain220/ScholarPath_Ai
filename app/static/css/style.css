@@ -1249,6 +1249,8 @@ nav, main, footer { position: relative; z-index: 2; }
 .opp-provider { font-size: 0.85rem; color: var(--sp-muted); font-weight: 600; }
 .opp-funding { font-size: 0.85rem; color: var(--sp-text-2); flex: 1; }
 .opp-funding i { color: #10b981; }
+.opp-source { display: flex; flex-wrap: wrap; align-items: center; font-size: 0.78rem; min-width: 0; }
+.opp-source span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 
 .opp-foot {
   display: flex;

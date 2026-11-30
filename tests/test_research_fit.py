@@ -1,3 +1,4 @@
+from app.services import research_fit
 from app.services.research_fit import get_research_fit, label_for
 
 PHD = {
@@ -26,7 +27,15 @@ def test_shared_terms_and_skills_without_model():
     assert fit["skills_overlap"] == ["python"]
 
 
-def test_label_thresholds():
+def test_label_thresholds_with_model(monkeypatch):
+    monkeypatch.setattr(research_fit, "HAS_MODEL", True)
     assert label_for(0.5) == "strong"
     assert label_for(0.35) == "moderate"
     assert label_for(0.1) == "weak"
+
+
+def test_label_thresholds_light_mode(monkeypatch):
+    monkeypatch.setattr(research_fit, "HAS_MODEL", False)
+    assert label_for(0.25) == "strong"
+    assert label_for(0.15) == "moderate"
+    assert label_for(0.05) == "weak"

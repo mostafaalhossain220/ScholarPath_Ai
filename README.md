@@ -17,20 +17,21 @@ ScholarPath AI is advisory only. It does **not** predict admission or funding, a
 | **Accounts** | Register, log in, log out. Passwords are hashed, forms are CSRF-protected, sessions are hardened. |
 | **Academic profile** | Target degree, field, CGPA (4.0 scale), IELTS, preferred countries, funding need, skills, research interests. |
 | **Student dashboard** | Profile-completeness ring, count of possible matches, saved/tracked count, deadlines in the next 60 days, top 3 picks for the profile, tracker summary. |
-| **Find opportunities** | Keyword search and filters for degree, country, field and deadline. Shows provider, funding, deadline, source and last-checked date. |
+| **Find opportunities** | Keyword search and filters for degree, country, field, funding (any / fully funded / funding details listed) and deadline. Cards show provider, funding, deadline, source website and last-checked date, with a reminder to confirm on the official page. |
 | **Opportunity & evidence screen** | Full details, a requirement-by-requirement **eligibility check** (Satisfied / Not satisfied / Unclear / Not provided), the official requirement text as evidence, the source URL, last-checked date and a verification warning. |
-| **AI matching** *(optional)* | Ranks opportunities with Sentence Transformers semantic similarity plus a keyword baseline. Only enabled when `sentence-transformers` is installed. |
+| **AI matching** | Ranks opportunities with Sentence Transformers semantic similarity plus a keyword baseline. If `sentence-transformers` is not installed, a light TF-IDF (scikit-learn) fallback is used. Each result shows supporting evidence sentences and the source link. |
+| **PhD research fit** | For PhD opportunities, compares the student's research interests and skills with the advertised project text: shared terms, matching skills, the most related project sentences and a strong / moderate / weak label. Shown on the match list and on each PhD detail page. |
+| **CV upload** | Upload a PDF/DOCX/TXT CV; the app extracts profile fields for the student to review, then shows matches based on the CV. |
 | **Source monitoring** | `flask --app run check-sources` re-downloads the official pages (respecting robots.txt), compares them with the stored copy and records deadline / eligibility / funding / status changes. Changes on saved opportunities are listed on the **Updates** page and on each detail page. |
-| **Saved & tracking** | Save opportunities, set status (saved / preparing / applied / dropped) and keep notes. |
+| **Saved & tracking** | Save opportunities, set status (saved / preparing / applied / dropped) and keep notes. Each tracked item shows when its official page was last checked and how many changes were detected, linking to the details. |
+| **Email alerts** | `/alerts/` page (also in the navbar) to switch on email digests for changes on saved opportunities and new matching opportunities, plus a test email. See *Email alerts and scheduled monitoring* below. |
 | **UI** | Light and night mode, soft animated sakura background, scroll-reveal and count-up animations. Respects the system "reduce motion" setting. |
 | **Smooth navigation** | Main pages are preloaded in the background; clicking a link or applying filters swaps only the content area with a fade (`app/static/js/nav.js`), with no full page reload. Forms that change data still do a normal load. |
 
-### Planned (not built yet)
-- RAG retrieval of official-source passages (FAISS/Chroma + LLM)
-- PhD research-fit explanation
-- Email alerts for detected changes (the `source_changes.notified` column is ready for it)
-- Email-preferences page
-- Admin / source management page
+### Not built yet
+- Full RAG with a vector index (FAISS/Chroma) and an LLM. Evidence is currently retrieved by keyword/semantic sentence ranking over the stored official text, without an LLM.
+- Admin / source management page (source configuration, parser failures, review of uncertain changes).
+- Hosted deployment with PostgreSQL.
 
 ---
 
@@ -38,7 +39,8 @@ ScholarPath AI is advisory only. It does **not** predict admission or funding, a
 
 - **Backend:** Python 3, Flask 3, SQLite (`instance/scholarpath.db`)
 - **Frontend:** Jinja2 templates, Bootstrap 5.3, Bootstrap Icons, Flatpickr, custom CSS/JS
-- **AI (optional):** `sentence-transformers` (model `all-MiniLM-L6-v2`)
+- **AI:** `sentence-transformers` (model `all-MiniLM-L6-v2`, optional, see `requirements-full.txt`), scikit-learn TF-IDF fallback, `pypdf` for CV parsing
+- **Email:** SMTP (settings in `.env`)
 - **Testing:** pytest
 
 ---
@@ -56,9 +58,9 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 
 # 3. Install dependencies
 pip install -r requirements-dev.txt
-#   sentence-transformers is large (it pulls in PyTorch). If you only need the
-#   core app, install Flask and friends from requirements.txt without it.
-#   The app still starts; only the "AI match" page is hidden.
+#   For the full semantic model also run: pip install -r requirements-full.txt
+#   (sentence-transformers pulls in PyTorch and is large). Without it the app
+#   uses a lighter TF-IDF matcher.
 
 # 4. Create a .env file with a secret key (required)
 python -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))" > .env
@@ -74,6 +76,8 @@ python run.py
 Then open **http://127.0.0.1:5000**, create an account, fill in **My profile**, and open the dashboard.
 
 `.env`, `instance/` and `*.db` are git-ignored, so each developer has their own local database and secret.
+
+For a step-by-step guide for students, see [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
 
 ---
 
@@ -99,16 +103,22 @@ ScholarPath_Ai/
 ├── app/
 │   ├── __init__.py           # App factory, security headers, error pages, dashboard route
 │   ├── db.py                 # SQLite connection + `flask init-db`
-│   ├── schema.sql            # users, profiles, opportunities, saved_opportunities
-│   ├── routes/               # auth, profile, opportunities, saved, matching (optional)
+│   ├── schema.sql            # users, profiles, opportunities, saved items, source snapshots/checks/changes, alert prefs/log
+│   ├── routes/               # auth, profile, opportunities, saved, matching, cv, changes, alerts
 │   ├── services/
 │   │   ├── dashboard.py      # Dashboard stats, deadlines, top picks
 │   │   ├── eligibility.py    # Rule-based requirement checks (degree, CGPA, IELTS)
-│   │   ├── keyword_matcher.py
-│   │   ├── semantic_matcher.py
-│   │   └── ranking.py
-│   ├── templates/            # Jinja pages (base, index/dashboard, auth, profile, ...)
-│   └── static/               # css/style.css, js/main.js, js/sakura.js, img/
+│   │   ├── evidence.py       # Supporting evidence sentences for each requirement
+│   │   ├── keyword_matcher.py / semantic_matcher.py / ranking.py
+│   │   ├── research_fit.py   # PhD research-fit comparison
+│   │   ├── cv_parser.py / cv_matching.py
+│   │   ├── monitoring.py     # Source re-checks and change detection
+│   │   ├── alerts.py         # Email alert digests
+│   │   └── countries.py
+│   ├── templates/            # Jinja pages (base, dashboard, auth, profile, opportunities, matching, cv, changes, alerts, saved)
+│   └── static/               # css/style.css, js/main.js, js/nav.js, js/sakura.js, img/
+├── eval/                     # Evaluation scripts, gold labels and saved results
+├── docs/                     # User guide and usability test plan
 └── tests/                    # pytest suite
 ```
 
@@ -141,6 +151,7 @@ Only collect data from official sources, and respect each site's terms, robots r
 - Eligibility currently checks only degree level, CGPA and IELTS. Other conditions (nationality, work experience, documents) appear only as the official text.
 - The opportunity collection is a small, manually verified set. Information can change after the last-checked date.
 - Match scores show relevance, not admission probability.
+- Research-fit labels use thresholds that are assumptions, not tuned values; in light (TF-IDF) mode only shared terms and skills are shown.
 
 ---
 

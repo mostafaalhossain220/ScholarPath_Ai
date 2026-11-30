@@ -192,10 +192,16 @@
   <div class="reason-box mt-3">
     <strong><i class="bi bi-diagram-3 text-info me-1"></i>PhD research fit</strong>
 
+    {% if rf.matches %}
     <div class="small mt-1">
       Closeness of your interests to the advertised project:
       <b>{{ rf.label }}</b> ({{ "%.2f"|format(rf.score) }}).
     </div>
+    {% elif not rf.shared_terms and not rf.skills_overlap %}
+    <div class="small mt-1">
+      No clear overlap was found between your research interests and this project's text.
+    </div>
+    {% endif %}
 
     {% if rf.shared_terms %}
     <div class="small mt-1">
