@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}ScholarPath AI | Smart Scholarship & Funded PhD Matching{% endblock %}
 
@@ -228,7 +229,7 @@
             <input class="form-control input-sweet" type="email" id="email" name="email"
                    placeholder="Email address" autocomplete="email" required>
           </div>
-          <div class="mb-3 position-relative input-icon">
+          <div class="mb-2 position-relative input-icon">
             <i class="bi bi-lock"></i>
             <input class="form-control input-sweet" type="password" id="password" name="password"
                    placeholder="Password" autocomplete="current-password" required>
@@ -236,6 +237,14 @@
               <i class="bi bi-eye"></i>
             </button>
           </div>
+
+          <!-- Forgot Password link -->
+          <div class="text-end mb-3">
+            <a href="/auth/forgot-password" class="small text-decoration-none">
+              Forgot Password?
+            </a>
+          </div>
+
           <button class="btn btn-sp-sweet w-100 py-2" type="submit" data-loading-text="Logging in…">Log in</button>
         </form>
       </div>
