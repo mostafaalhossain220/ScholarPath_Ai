@@ -3,6 +3,6 @@ Profiles: 20, opportunities verified: 50
 Extraction accuracy (stored value vs official page)
   degree level  50/50 = 1.000
   min CGPA      49/50 = 0.980
-  min IELTS     39/50 = 0.780
+  min IELTS     34/50 = 0.680
 
 Requirement-level status (all requirements pooled)
