@@ -1,0 +1,4 @@
+profile_id,target_degree,cgpa,ielts,field,preferred_countries,research_interests,skills
+P09,masters,3.3,6.5,Public Health,UK;Germany;Netherlands,"Public Health;Epidemiology;Global Health;Health Promotion","Research;Statistics;Public Health"
+P10,phd,3.5,7.0,Public Health,UK;USA,"Antimicrobial Resistance;Infectious Diseases;Public Health;Health Services Research","Research;Epidemiology;Data Analysis"
+P11,masters,3.4,6.5,Data Science,UK;USA;Germany,"Health Data Science;Healthcare AI;Epidemiology;Biostatistics;Machine Learning","Python;Machine Learning;Statistics;Data Analysis"
