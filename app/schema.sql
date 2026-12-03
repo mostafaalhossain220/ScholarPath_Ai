@@ -160,3 +160,25 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
 
 CREATE INDEX IF NOT EXISTS idx_password_reset_user
 ON password_reset_tokens (user_id);
+
+-- RAG: searchable chunks from official opportunity sources
+CREATE TABLE IF NOT EXISTS source_chunks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    opportunity_id INTEGER NOT NULL,
+    snapshot_id INTEGER,
+    chunk_index INTEGER NOT NULL,
+    chunk_text TEXT NOT NULL,
+    embedding TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (opportunity_id)
+        REFERENCES opportunities (id) ON DELETE CASCADE,
+    FOREIGN KEY (snapshot_id)
+        REFERENCES source_snapshots (id) ON DELETE SET NULL,
+    UNIQUE (snapshot_id, chunk_index)
+);
+
+CREATE INDEX IF NOT EXISTS idx_source_chunks_opportunity
+ON source_chunks (opportunity_id);
+
+CREATE INDEX IF NOT EXISTS idx_source_chunks_snapshot
+ON source_chunks (snapshot_id);

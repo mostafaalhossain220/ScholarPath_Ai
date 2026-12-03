@@ -5,10 +5,15 @@ rules (regular expressions and word lists) look for CGPA, IELTS, field of study,
 skills, research interests and the degree the student is aiming for. The result is
 only a *suggestion*. The student always reviews and corrects it before it is saved.
 
+PDFs with a normal text layer are read directly. Scanned or image-only PDFs (for
+example some Canva exports) are read with OCR (Tesseract) as a fallback.
+
 The CV file itself is never stored.
 """
 import io
+import os
 import re
+import shutil
 import zipfile
 from xml.etree import ElementTree
 
@@ -16,6 +21,13 @@ MAX_PDF_PAGES = 10
 MAX_DOCX_XML_BYTES = 5_000_000      # protects against zip bombs
 MAX_TEXT_CHARS = 60_000
 MIN_TEXT_CHARS = 40
+OCR_SCALE = 3                       # higher = sharper image, slower OCR
+
+# Common Windows install locations, used only if `tesseract` is not on PATH.
+TESSERACT_PATHS = (
+    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+    r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+)
 
 ALLOWED_EXTENSIONS = (".pdf", ".docx", ".txt")
 
@@ -50,25 +62,56 @@ def extract_text(filename, data):
     text = text.replace("\x00", " ")[:MAX_TEXT_CHARS]
     if len(text.strip()) < MIN_TEXT_CHARS:
         raise CVError(
-            "We could not read any text from this CV. Scanned or image-only CVs are not "
-            "supported. Please upload a text-based PDF/DOCX, or fill in your profile by hand."
+            "We could not read any text from this CV. Please upload a clearer PDF/DOCX, "
+            "or fill in your profile by hand."
         )
     return text
 
 
 def _pdf_text(data):
+    """Read the PDF's own text layer; fall back to OCR for image-only PDFs."""
+    text = ""
     try:
         from pypdf import PdfReader
-    except ImportError:
-        raise CVError("PDF reading is not installed on this server (pip install pypdf).") from None
-    try:
         reader = PdfReader(io.BytesIO(data))
         if reader.is_encrypted:
             raise CVError("This PDF is password protected.")
         pages = reader.pages[:MAX_PDF_PAGES]
-        return "\n".join((page.extract_text() or "") for page in pages)
+        text = "\n".join((page.extract_text() or "") for page in pages)
     except CVError:
         raise
+    except Exception:
+        text = ""   # pypdf missing or failed: try OCR below
+
+    if len(text.strip()) >= MIN_TEXT_CHARS:
+        return text
+    return _pdf_ocr_text(data)
+
+
+def _pdf_ocr_text(data):
+    """OCR for scanned or Canva-style image-only PDFs."""
+    try:
+        import pypdfium2 as pdfium
+        import pytesseract
+    except ImportError:
+        raise CVError("This PDF has no text layer and OCR is not installed "
+                      "(pip install pypdfium2 pytesseract).") from None
+
+    command = os.environ.get("TESSERACT_CMD") or shutil.which("tesseract")
+    if not command:
+        command = next((p for p in TESSERACT_PATHS if os.path.exists(p)), None)
+    if not command:
+        raise CVError("This PDF is image-only and Tesseract OCR is not installed on this server.")
+    pytesseract.pytesseract.tesseract_cmd = command
+
+    try:
+        pdf = pdfium.PdfDocument(data)
+        texts = []
+        for index in range(min(len(pdf), MAX_PDF_PAGES)):
+            image = pdf[index].render(scale=OCR_SCALE).to_pil().convert("L")
+            texts.append(pytesseract.image_to_string(image, lang="eng", timeout=60))
+        pdf.close()
+        return "\n".join(texts)
     except Exception:
         raise CVError("This PDF could not be read. Try exporting it again or upload a DOCX.") from None
 
@@ -126,6 +169,7 @@ SKILL_WORDS = [
     "Statistics", "Data Analysis", "Data Visualization", "Data Mining", "Machine Learning",
     "Deep Learning", "Natural Language Processing", "Computer Vision", "Reinforcement Learning",
     "Time Series", "Explainable AI", "SHAP", "LIME", "RAG", "Latent Semantic Analysis",
+    "SPSS", "Stata", "KoboToolbox", "Canva",
 ]
 
 TOPIC_WORDS = [
@@ -144,6 +188,7 @@ FIELD_WORDS = [
     "Electrical Engineering", "Electronic Engineering", "Information Systems", "Statistics",
     "Mathematics", "Physics", "Biotechnology", "Bioinformatics", "Business Administration",
     "Civil Engineering", "Mechanical Engineering", "Telecommunication Engineering",
+    "Public Health",
 ]
 
 _SECTION_STOP = (
