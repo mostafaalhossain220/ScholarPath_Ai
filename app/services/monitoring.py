@@ -316,7 +316,9 @@ def process_page(db, opportunity_id, lines, now=None):
                (now.strftime("%Y-%m-%d"), opportunity_id))
 
     if previous is None:
-        _add_snapshot(db, opportunity_id, digest, text, now)
+        snapshot_id = _add_snapshot(db, opportunity_id, digest, text, now)
+        from app.services.rag import index_snapshot
+        index_snapshot(db, snapshot_id)
         _log_check(db, opportunity_id, "baseline", "first snapshot stored", now)
         return "baseline", 0
 
@@ -325,6 +327,8 @@ def process_page(db, opportunity_id, lines, now=None):
         return "unchanged", 0
 
     snapshot_id = _add_snapshot(db, opportunity_id, digest, text, now)
+    from app.services.rag import index_snapshot
+    index_snapshot(db, snapshot_id)
     changes = classify_changes(previous["content_text"].split("\n"), text.split("\n"))
     for change in changes:
         db.execute(
