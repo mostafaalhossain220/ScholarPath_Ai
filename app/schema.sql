@@ -143,3 +143,61 @@ CREATE TABLE IF NOT EXISTS alert_log (
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_alert_log_item
 ON alert_log (user_id, kind, ref_id) WHERE ref_id IS NOT NULL;
+
+-- ---------------------------------------------------------------------------
+-- Password reset tokens
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    used_at    TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_password_reset_user
+ON password_reset_tokens (user_id);
+
+-- RAG: searchable chunks from official opportunity sources
+CREATE TABLE IF NOT EXISTS source_chunks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    opportunity_id INTEGER NOT NULL,
+    snapshot_id INTEGER,
+    chunk_index INTEGER NOT NULL,
+    chunk_text TEXT NOT NULL,
+    embedding TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (opportunity_id)
+        REFERENCES opportunities (id) ON DELETE CASCADE,
+    FOREIGN KEY (snapshot_id)
+        REFERENCES source_snapshots (id) ON DELETE SET NULL,
+    UNIQUE (snapshot_id, chunk_index)
+);
+
+CREATE INDEX IF NOT EXISTS idx_source_chunks_opportunity
+ON source_chunks (opportunity_id);
+
+CREATE INDEX IF NOT EXISTS idx_source_chunks_snapshot
+ON source_chunks (snapshot_id);
+
+-- University directory: every university by country, with its official website.
+-- Loaded from data/universities.csv with `python import_universities.py`.
+CREATE TABLE IF NOT EXISTS universities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    country TEXT NOT NULL,
+    state_province TEXT,
+    website TEXT,
+    domain TEXT,
+    country_code TEXT,
+    UNIQUE (name, country)
+);
+
+CREATE INDEX IF NOT EXISTS idx_universities_country
+ON universities (country);
+
+CREATE INDEX IF NOT EXISTS idx_universities_name
+ON universities (name);
