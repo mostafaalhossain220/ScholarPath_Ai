@@ -164,6 +164,59 @@
   </div>
 </div>
 
+{# ================= Apply ================= #}
+{% set apply_left = o.deadline|days_left %}
+<div class="card sp-panel mb-4 reveal" id="apply">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
+    <div>
+      <h2 class="sp-panel-title mb-1"><span class="sp-icon-badge is-green"><i class="bi bi-send-check"></i></span> Apply</h2>
+      <p class="small text-muted mb-0">ScholarPath does not submit applications for you. Prepare your documents here, then apply on the official site.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap flex-shrink-0">
+      <a class="btn btn-sp-sweet px-3" href="{{ o.source_url }}" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-box-arrow-up-right me-1"></i> Apply on official site
+      </a>
+      {% if g.user %}
+        {% if saved and saved.status == 'applied' %}
+          <span class="chip chip-brand align-self-center"><i class="bi bi-check2-circle"></i> Applied</span>
+        {% else %}
+          {% if not saved or saved.status == 'saved' %}
+          <form method="post" action="{{ url_for('saved.start_application', opportunity_id=o.id) }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost px-3" type="submit"><i class="bi bi-play-circle me-1"></i> Start my application</button>
+          </form>
+          {% endif %}
+          {% if saved and saved.status == 'preparing' %}
+          <form method="post" action="{{ url_for('saved.mark_applied', opportunity_id=o.id) }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost px-3" type="submit"><i class="bi bi-check2-circle me-1"></i> I have applied</button>
+          </form>
+          {% endif %}
+        {% endif %}
+      {% else %}
+        <a class="btn btn-ghost px-3" href="{{ url_for('auth.login', next=request.path) }}"><i class="bi bi-lock me-1"></i> Log in to track</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if apply_left is not none and apply_left < 0 %}
+  <div class="alert alert-warning py-2 px-3 small"><i class="bi bi-x-circle me-1"></i> The listed deadline ({{ o.deadline }}) has passed. Check the official page for the next intake.</div>
+  {% elif apply_left is not none and apply_left <= 14 %}
+  <div class="alert alert-warning py-2 px-3 small"><i class="bi bi-alarm me-1"></i> Only {{ apply_left }} {{ "day" if apply_left == 1 else "days" }} left until the listed deadline ({{ o.deadline }}).</div>
+  {% endif %}
+
+  <h3 class="h6 fw-bold mb-2">Application checklist</h3>
+  <ul class="list-unstyled mb-2" data-checklist="opp-{{ o.id }}">
+    {% for item in checklist %}
+    <li class="form-check mb-1">
+      <input class="form-check-input" type="checkbox" id="chk-{{ item.key }}" data-checklist-item="{{ item.key }}">
+      <label class="form-check-label" for="chk-{{ item.key }}">{{ item.label }}{% if item.note %} <span class="text-muted small">&middot; {{ item.note }}</span>{% endif %}</label>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="pick-meta mb-0">Built from this opportunity's listed requirements. Your ticks are kept in this browser only. The official page is the final word on what to submit.</p>
+</div>
+
 {# ================= PhD research fit ================= #}
 {% if is_phd and g.user %}
 <div class="card sp-panel mb-4 reveal" id="research-fit">

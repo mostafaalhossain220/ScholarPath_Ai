@@ -81,3 +81,43 @@ def test_user_cannot_touch_another_users_saved_item(client):
 def test_post_without_csrf_rejected(client):
     register_and_login(client)
     assert client.post("/saved/add/1", data={}).status_code == 400
+
+
+# ---- Apply option: start application, mark applied, checklist ----
+from app.services.application import build_checklist  # noqa: E402
+
+
+def _opp(**kw):
+    base = {"requirements_text": "", "description": "", "title": "X", "degree_level": "masters",
+            "min_cgpa": None, "min_ielts": None, "deadline": None}
+    base.update(kw)
+    return base
+
+
+def test_checklist_reflects_requirements():
+    keys = [i["key"] for i in build_checklist(_opp(degree_level="phd", min_ielts=6.5, min_cgpa=3.0,
+                                                  deadline="2027-01-05"))]
+    assert {"cgpa", "english", "proposal", "refs", "submit"} <= set(keys)
+    plain = [i["key"] for i in build_checklist(_opp())]
+    assert "english" not in plain and "proposal" not in plain
+
+
+def test_apply_panel_and_status_flow(client):
+    html = client.get("/opportunities/1").get_data(as_text=True)
+    assert "Apply on official site" in html and "Application checklist" in html
+    register_and_login(client)
+    page = client.get("/opportunities/1").get_data(as_text=True)
+    assert "Start my application" in page
+    r = client.post("/saved/start/1", data={"csrf_token": token(client, "/opportunities/1")})
+    assert r.status_code == 302
+    page = client.get("/opportunities/1").get_data(as_text=True)
+    assert "I have applied" in page
+    client.post("/saved/applied/1", data={"csrf_token": token(client, "/opportunities/1")})
+    page = client.get("/opportunities/1").get_data(as_text=True)
+    assert "Applied" in page and "I have applied" not in page
+
+
+def test_start_application_requires_login_and_csrf(client):
+    assert client.post("/saved/start/1").status_code in (302, 400, 403)
+    register_and_login(client)
+    assert client.post("/saved/start/1", data={}).status_code in (400, 403)

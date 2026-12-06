@@ -117,3 +117,40 @@ def remove(saved_id):
     db.commit()
     flash("Removed from your tracker.", "info")
     return redirect(url_for("saved.tracker"))
+
+
+def _set_status(opportunity_id, status, message):
+    """Save the opportunity if needed and set its tracker status."""
+    db = get_db()
+    if db.execute("SELECT 1 FROM opportunities WHERE id = ?", (opportunity_id,)).fetchone() is None:
+        abort(404)
+    row = db.execute(
+        "SELECT id, status FROM saved_opportunities WHERE user_id = ? AND opportunity_id = ?",
+        (g.user["id"], opportunity_id),
+    ).fetchone()
+    if row is None:
+        db.execute(
+            "INSERT INTO saved_opportunities (user_id, opportunity_id, status) VALUES (?, ?, ?)",
+            (g.user["id"], opportunity_id, status),
+        )
+    else:
+        db.execute("UPDATE saved_opportunities SET status = ? WHERE id = ?", (status, row["id"]))
+    db.commit()
+    flash(message, "success")
+    return redirect(url_for("opportunities.detail", opportunity_id=opportunity_id) + "#apply")
+
+
+@bp.route("/start/<int:opportunity_id>", methods=("POST",))
+@login_required
+def start_application(opportunity_id):
+    """'Start my application': save it and mark it as Preparing."""
+    check_csrf()
+    return _set_status(opportunity_id, "preparing", "Added to your tracker as Preparing.")
+
+
+@bp.route("/applied/<int:opportunity_id>", methods=("POST",))
+@login_required
+def mark_applied(opportunity_id):
+    """'I have applied': mark it as Applied in the tracker."""
+    check_csrf()
+    return _set_status(opportunity_id, "applied", "Marked as Applied in your tracker.")
