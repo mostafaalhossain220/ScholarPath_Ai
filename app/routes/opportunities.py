@@ -3,6 +3,8 @@ from flask import Blueprint, abort, g, render_template, request
 from app.db import get_db
 from app.services.eligibility import check_eligibility
 from app.services.research_fit import get_research_fit
+from app.services.universities import country_search_terms
+from app.services.application import build_checklist
 from app.services.monitoring import (
     CHANGE_LABELS, last_check_for_opportunity, recent_changes_for_opportunity)
 
@@ -35,8 +37,9 @@ def list_opportunities():
         conditions.append("degree_level = ?")
         params.append(filters["degree"])
     if filters["country"]:
-        conditions.append("country LIKE ?")
-        params.append(f"%{filters['country']}%")
+        terms = country_search_terms(filters["country"])
+        conditions.append("(" + " OR ".join(["country LIKE ?"] * len(terms)) + ")")
+        params.extend(f"%{term}%" for term in terms)
     if filters["field"]:
         conditions.append("field LIKE ?")
         params.append(f"%{filters['field']}%")
@@ -108,4 +111,5 @@ def detail(opportunity_id):
         recent_changes=recent_changes_for_opportunity(db, opportunity_id),
         last_check=last_check_for_opportunity(db, opportunity_id),
         change_labels=CHANGE_LABELS,
+        checklist=build_checklist(opportunity),
     )

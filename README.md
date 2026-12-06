@@ -25,6 +25,7 @@ ScholarPath AI is advisory only. It does **not** predict admission or funding, a
 | **Source monitoring** | `flask --app run check-sources` re-downloads the official pages (respecting robots.txt), compares them with the stored copy and records deadline / eligibility / funding / status changes. Changes on saved opportunities are listed on the **Updates** page and on each detail page. |
 | **Saved & tracking** | Save opportunities, set status (saved / preparing / applied / dropped) and keep notes. Each tracked item shows when its official page was last checked and how many changes were detected, linking to the details. |
 | **Email alerts** | `/alerts/` page (also in the navbar) to switch on email digests for changes on saved opportunities and new matching opportunities, plus a test email. See *Email alerts and scheduled monitoring* below. |
+| **University directory** | `/universities/` lists 10,000+ universities in 200 countries with their official websites. Choose a country or search by name; cards link to verified opportunities when ScholarPath has them. It is a directory, not a scholarship list. Data: `data/universities.csv` (from the MIT-licensed Hipo university-domains-list), loaded with `python import_universities.py`. |
 | **UI** | Light and night mode, soft animated sakura background, scroll-reveal and count-up animations. Respects the system "reduce motion" setting. |
 | **Smooth navigation** | Main pages are preloaded in the background; clicking a link or applying filters swaps only the content area with a fade (`app/static/js/nav.js`), with no full page reload. Forms that change data still do a normal load. |
 
@@ -182,7 +183,8 @@ flask --app run check-sources --id 5
 Students switch alerts on at **/alerts/** (off by default). They can receive (a) changes found on the official pages of opportunities they saved and (b) new opportunities, added after they switched it on, that match their profile. One digest email per student; an item is never emailed twice; failed sends are retried on the next run.
 
 ```bash
-flask --app run init-db                 # one-time: adds alert_preferences and alert_log
+flask --app run init-db                 # one-time: adds alert_preferences and alert_log (and the universities table)
+python import_universities.py           # one-time: loads the university directory
 flask --app run send-alerts --dry-run   # show the emails without sending
 flask --app run send-alerts             # send waiting alerts
 flask --app run monitor-cycle           # check pages, then send alerts (use in a scheduler)

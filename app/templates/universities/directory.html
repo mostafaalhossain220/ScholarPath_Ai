@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Universities | ScholarPath AI{% endblock %}
+
+{% block content %}
+<header class="page-head reveal">
+  <span class="page-eyebrow"><i class="bi bi-globe2"></i> University directory</span>
+  <h1 class="page-title">Universities worldwide</h1>
+  <p class="page-sub">{{ "{:,}".format(total_universities) }} universities in {{ countries|length }} countries. Pick a country to see its universities and open their official websites.</p>
+</header>
+
+<p class="sp-fineprint mb-3"><i class="bi bi-info-circle me-1"></i>This is a directory of universities, not a list of scholarships. Scholarship and PhD details are available only for the opportunities listed in ScholarPath, and websites can change, so always confirm on the official site.</p>
+
+<div class="card filter-card mb-4">
+  <div class="card-body p-3 p-md-4">
+    <form method="get" action="{{ url_for('universities.directory') }}">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label" for="country">Country</label>
+          <select class="form-select" id="country" name="country">
+            <option value="">All countries</option>
+            {% for name, n in countries %}
+            <option value="{{ name }}" {{ 'selected' if name == country }}>{{ name }} ({{ n }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-5">
+          <label class="form-label" for="q">University name</label>
+          <input class="form-control" id="q" name="q" value="{{ q }}" placeholder="e.g. Technical University, Toronto…">
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+          <button class="btn btn-sp-sweet flex-grow-1 py-2" type="submit"><i class="bi bi-search me-1"></i> Search</button>
+          <a class="btn btn-ghost py-2" href="{{ url_for('universities.directory') }}">Reset</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if not searching %}
+  <h2 class="h5 fw-bold mb-3">Browse by country</h2>
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% for name, n in countries %}
+      <a class="chip text-decoration-none {{ 'chip-brand' if counts.get(name) }}" href="{{ url_for('universities.directory', country=name) }}">
+        {{ name }} · {{ n }}
+      </a>
+    {% endfor %}
+  </div>
+  <p class="sp-fineprint"><i class="bi bi-mortarboard me-1"></i>Highlighted countries also have verified scholarship or PhD records in ScholarPath.</p>
+{% else %}
+  <div class="results-bar">
+    <div class="results-count">
+      {{ "{:,}".format(total) }} {{ 'university' if total == 1 else 'universities' }}{% if country %} in {{ country }}{% endif %}
+    </div>
+    {% if country and country_programmes %}
+    <a class="stat-link" href="{{ url_for('opportunities.list_opportunities', country=country) }}">
+      <i class="bi bi-mortarboard me-1"></i>{{ country_programmes }} verified {{ 'opportunity' if country_programmes == 1 else 'opportunities' }} in {{ country }}
+    </a>
+    {% endif %}
+  </div>
+
+  {% if items %}
+  <div class="opp-grid mb-4">
+    {% for item in items %}
+    {% set u = item.u %}
+    <div class="card opp-card reveal" style="--reveal-delay: {{ (loop.index0 % 6) * 60 }}ms">
+      <div>
+        <h2 class="opp-title">{{ u.name }}</h2>
+        <div class="opp-provider mt-1"><i class="bi bi-geo-alt me-1"></i>{{ u.country }}{% if u.state_province %} · {{ u.state_province }}{% endif %}</div>
+      </div>
+      {% if item.programmes %}
+      <a class="opp-funding" href="{{ url_for('opportunities.list_opportunities', q=u.name) }}">
+        <i class="bi bi-mortarboard me-1"></i>{{ item.programmes }} {{ 'programme' if item.programmes == 1 else 'programmes' }} in ScholarPath
+      </a>
+      {% endif %}
+      <div class="opp-foot">
+        {% if u.website %}
+        <a class="opp-cta" href="{{ u.website }}" target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-box-arrow-up-right me-1"></i> Official website
+        </a>
+        {% else %}
+        <span class="sp-fineprint">Website not listed</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if pages > 1 %}
+  <nav class="d-flex justify-content-center align-items-center gap-3 mb-4" aria-label="Pages">
+    {% if page > 1 %}
+    <a class="btn btn-ghost btn-sm px-3" href="{{ url_for('universities.directory', country=country, q=q, page=page-1) }}"><i class="bi bi-arrow-left"></i> Previous</a>
+    {% endif %}
+    <span class="sp-fineprint">Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}
+    <a class="btn btn-ghost btn-sm px-3" href="{{ url_for('universities.directory', country=country, q=q, page=page+1) }}">Next <i class="bi bi-arrow-right"></i></a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="card">
+    <div class="empty-state">
+      <i class="bi bi-search"></i>
+      <p class="mb-3">No universities match your search.</p>
+      <a class="btn btn-sm btn-sp-sweet rounded-pill px-3" href="{{ url_for('universities.directory') }}">Clear search</a>
+    </div>
+  </div>
+  {% endif %}
+{% endif %}
+
+<p class="sp-fineprint mt-4"><i class="bi bi-database me-1"></i>University list: open-source "university-domains-list" (Hipo, MIT license).</p>
+{% endblock %}

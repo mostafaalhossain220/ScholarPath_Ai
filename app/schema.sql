@@ -182,3 +182,22 @@ ON source_chunks (opportunity_id);
 
 CREATE INDEX IF NOT EXISTS idx_source_chunks_snapshot
 ON source_chunks (snapshot_id);
+
+-- University directory: every university by country, with its official website.
+-- Loaded from data/universities.csv with `python import_universities.py`.
+CREATE TABLE IF NOT EXISTS universities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    country TEXT NOT NULL,
+    state_province TEXT,
+    website TEXT,
+    domain TEXT,
+    country_code TEXT,
+    UNIQUE (name, country)
+);
+
+CREATE INDEX IF NOT EXISTS idx_universities_country
+ON universities (country);
+
+CREATE INDEX IF NOT EXISTS idx_universities_name
+ON universities (name);

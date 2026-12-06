@@ -62,6 +62,7 @@
               <ul class="sp-nav-links">
                 <li><a class="sp-nav-link {{ 'active' if ep == 'index' }}" href="{{ url_for('index') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a></li>
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('opportunities.') }}" href="{{ url_for('opportunities.list_opportunities') }}"><i class="bi bi-mortarboard"></i> Opportunities</a></li>
+                <li><a class="sp-nav-link {{ 'active' if ep.startswith('universities.') }}" href="{{ url_for('universities.directory') }}"><i class="bi bi-globe2"></i> Universities</a></li>
                 {% if matching_enabled %}
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('matching.') }}" href="{{ url_for('matching.match') }}"><i class="bi bi-stars"></i> Find matches</a></li>
                 {% endif %}
@@ -73,6 +74,7 @@
               {% else %}
               <ul class="sp-nav-links">
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('opportunities.') }}" href="{{ url_for('opportunities.list_opportunities') }}"><i class="bi bi-mortarboard"></i> Browse opportunities</a></li>
+                <li><a class="sp-nav-link {{ 'active' if ep.startswith('universities.') }}" href="{{ url_for('universities.directory') }}"><i class="bi bi-globe2"></i> Universities</a></li>
               </ul>
               {% endif %}
 

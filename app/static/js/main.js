@@ -4,6 +4,20 @@
 /* Runs on first load (firstRun = true) and again after every smooth page swap.
    Global, once-only behaviour is guarded by `if (firstRun)`. */
 function initPage(firstRun) {
+  // Application checklist: remember ticked items in this browser only
+  document.querySelectorAll("[data-checklist]").forEach((list) => {
+    const storageKey = "sp-checklist-" + list.dataset.checklist;
+    let done = {};
+    try { done = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (e) { done = {}; }
+    list.querySelectorAll("[data-checklist-item]").forEach((box) => {
+      box.checked = Boolean(done[box.dataset.checklistItem]);
+      box.addEventListener("change", () => {
+        done[box.dataset.checklistItem] = box.checked;
+        try { localStorage.setItem(storageKey, JSON.stringify(done)); } catch (e) { /* storage blocked */ }
+      });
+    });
+  });
+
   // =========================================================================
   // 1. Password reveal toggle
   // =========================================================================
