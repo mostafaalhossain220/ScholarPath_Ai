@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}Log in | ScholarPath AI{% endblock %}
 
@@ -36,13 +37,19 @@
                    placeholder="Email address" autocomplete="email" required autofocus>
           </div>
 
-          <div class="mb-4 position-relative input-icon">
+          <div class="mb-2 position-relative input-icon">
             <i class="bi bi-lock"></i>
             <input class="form-control input-sweet" type="password" id="password" name="password"
                    placeholder="Password" autocomplete="current-password" required>
             <button type="button" class="toggle-password-btn" data-target="password" aria-label="Show or hide password">
               <i class="bi bi-eye"></i>
             </button>
+          </div>
+
+          <div class="text-end mb-3">
+            <a href="/auth/forgot-password" class="small text-decoration-none">
+              Forgot Password?
+            </a>
           </div>
 
           <button class="btn btn-sp-sweet w-100 py-2" type="submit" data-loading-text="Logging in…">

@@ -8,3 +8,5 @@ python-dotenv==1.2.4
 Werkzeug==3.1.9
 pypdf
 scikit-learn
+pypdfium2>=5.15.2
+pytesseract>=0.3.13

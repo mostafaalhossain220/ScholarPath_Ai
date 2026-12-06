@@ -5,3 +5,6 @@ instance/
 __pycache__/
 *.pyceval/gold_skipped.txt
 eval/gold_skipped.txt
+eval/old/
+data/opportunities_before_audit_*.csv
+data/public_health_labels_before_audit_*.csv
