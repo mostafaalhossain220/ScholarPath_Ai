@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Email alerts | ScholarPath AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9 col-xl-8">
+    <header class="page-head reveal">
+      <span class="page-eyebrow"><i class="bi bi-bell"></i> Email alerts</span>
+      <h1 class="page-title">Get an email when something changes</h1>
+      <p class="page-sub">We check official pages automatically. If you switch alerts on, you get one email
+        with the changes on your saved opportunities and, if you choose, new opportunities that match your profile.
+        Alerts are off until you turn them on, and you can turn them off at any time.</p>
+    </header>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category if category in ('success','warning','danger') else 'info' }} py-2 px-3 small" role="alert">{{ message }}</div>
+    {% endfor %}
+    {% if not configured %}
+    <div class="alert alert-warning py-2 px-3 small"><i class="bi bi-exclamation-triangle-fill me-1"></i>
+      Email sending is not set up on this server yet, so alerts cannot be delivered right now. Your choices are still saved.</div>
+    {% endif %}
+
+    <form method="post" class="card reveal" style="--reveal-delay: 60ms">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <section class="form-section">
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" role="switch" id="enabled" name="enabled" value="1" {{ 'checked' if prefs.enabled }}>
+          <label class="form-check-label fw-semibold" for="enabled">Send me email alerts at {{ g.user.email }}</label>
+        </div>
+
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="notify_changes" name="notify_changes" value="1" {{ 'checked' if prefs.notify_changes }}>
+          <label class="form-check-label" for="notify_changes">Changes on opportunities I saved</label>
+        </div>
+        <div class="ms-4 mb-3">
+          {% for t in types %}
+          <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" id="ct_{{ t }}" name="change_types" value="{{ t }}" {{ 'checked' if t in selected }}>
+            <label class="form-check-label small" for="ct_{{ t }}">{{ labels[t] }}</label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="notify_new_matches" name="notify_new_matches" value="1" {{ 'checked' if prefs.notify_new_matches }}>
+          <label class="form-check-label" for="notify_new_matches">New opportunities that match my profile
+            <span class="d-block small text-muted">Only opportunities added after you switch this on. Needs a filled profile.</span></label>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="frequency">How often</label>
+          <select class="form-select" id="frequency" name="frequency">
+            {% for value, text in frequencies.items() %}
+            <option value="{{ value }}" {{ 'selected' if prefs.frequency == value }}>{{ text }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="btn btn-sp-sweet px-4 py-2" type="submit"><i class="bi bi-check2 me-1"></i> Save settings</button>
+        <a class="btn btn-link" href="{{ url_for('changes.updates') }}">Back to updates</a>
+      </section>
+    </form>
+
+    <form method="post" action="{{ url_for('alerts.test') }}" class="card reveal mt-3" style="--reveal-delay: 100ms">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <section class="form-section">
+        <div class="form-section-head">
+          <span class="sp-icon-badge"><i class="bi bi-envelope-check"></i></span>
+          <div><h2>Send a test email</h2><p>Checks that email reaches you. Limited to one test per minute.</p></div>
+        </div>
+        <button class="btn btn-outline-secondary" type="submit" {{ 'disabled' if not configured }}>Send test email</button>
+      </section>
+    </form>
+
+    {% if history %}
+    <div class="card reveal mt-3" style="--reveal-delay: 140ms">
+      <section class="form-section">
+        <h2 class="h6 mb-3">Recent alert emails</h2>
+        <ul class="list-unstyled small mb-0">
+          {% for h in history %}
+          <li class="mb-1">
+            <span class="chip {{ 'chip-brand' if h.status == 'sent' else 'chip-urgent' }}">{{ h.status }}</span>
+            {{ h.attempted_at }} UTC ·
+            {% if h.kind == 'change' %}change: {{ h.change_title or 'opportunity' }}
+            {% elif h.kind == 'new_match' %}new match: {{ h.match_title or 'opportunity' }}
+            {% else %}test email{% endif %}
+            {% if h.status == 'failed' and h.detail %}<span class="text-muted">({{ h.detail }})</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
