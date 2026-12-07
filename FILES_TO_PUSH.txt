@@ -1,0 +1,23 @@
+Files to push to mostafaalhossain220/ScholarPath_Ai (based on commit 0ac4cdc).
+Do not upload this list file.
+
+CHANGED:
+README.md
+app/db.py
+app/routes/alerts.py
+app/routes/profile.py
+app/routes/saved.py
+app/schema.sql
+app/services/alerts.py
+app/services/dashboard.py
+app/templates/alerts/settings.html
+app/templates/profile/edit.html
+app/templates/saved/tracker.html
+docs/USABILITY_TEST_PLAN.md
+docs/USER_GUIDE.md
+tests/test_dashboard_and_evidence.py
+
+NEW:
+docs/FINAL_REPORT_DRAFT.md
+docs/PRESENTATION_OUTLINE.md
+tests/test_profile_tracking_digest.py
