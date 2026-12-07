@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}AI Matchmaking | ScholarPath AI{% endblock %}
+{% block title %}AI Matchmaking | ScholarPath AI
+{% endblock %}
 
 {% block content %}
 {% set req_meta = {
@@ -280,4 +281,115 @@
 {% endfor %}
 </div>
 {% endif %}
+<!-- AI Evidence Assistant -->
+<div class="card mt-4 reveal">
+  <div class="card-body p-3 p-md-4">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <i class="bi bi-robot fs-4 text-primary"></i>
+      <h2 class="h5 fw-bold mb-0">AI Evidence Assistant</h2>
+    </div>
+
+    <p class="small text-muted">
+      Ask questions about indexed official opportunity sources.
+      Answers are generated locally using Qwen 2.5 and retrieved evidence.
+    </p>
+
+    <form method="post">
+      {% for key, value in form.items() %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+      {% endfor %}
+
+      <input type="hidden" name="action" value="ask_ai">
+
+      <div class="mb-3">
+        <label class="form-label" for="ai_opportunity_id">
+          Search within an opportunity (optional)
+        </label>
+        <select class="form-select" id="ai_opportunity_id"
+                name="ai_opportunity_id">
+          <option value="">All indexed opportunities</option>
+          {% for opportunity in indexed_opportunities %}
+          <option value="{{ opportunity.id }}"
+            {% if ai_opportunity_id|string == opportunity.id|string %}selected{% endif %}>
+            {{ opportunity.title }} — {{ opportunity.provider }} ({{ opportunity.country }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="ai_question">
+          Your question
+        </label>
+        <textarea class="form-control" id="ai_question"
+                  name="ai_question" rows="3"
+                  placeholder="e.g. What are the IELTS and CGPA requirements?"
+                  required>{{ ai_question }}</textarea>
+      </div>
+
+      <button class="btn btn-sp-sweet px-4 py-2" type="submit"
+              data-loading-text="Generating answer…">
+        <i class="bi bi-stars me-1"></i> Ask AI
+      </button>
+    </form>
+
+    {% if ai_answer %}
+    <div class="mt-4 border-top pt-3">
+      <h3 class="h6 fw-bold">
+        <i class="bi bi-chat-left-text me-1"></i> AI Answer
+      </h3>
+
+      {% if ai_answer.status == "needs_review" %}
+      <div class="alert alert-warning d-flex align-items-start gap-2 mt-3 mb-3 p-3 small" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div>
+          <strong>Manual Review Required</strong>
+          <div>Some important numeric claims could not be verified against the cited source passages. Please check the official sources before relying on this answer.</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="reason-box mt-2">
+        <p class="mb-0" style="white-space: pre-line;">{{ ai_answer.answer }}</p>
+      </div>
+
+      {% if ai_answer.status == "ok" %}
+      <div class="small text-muted mt-2">
+        Model: {{ ai_answer.model }} ·
+        Generated from retrieved source passages.
+      </div>
+      {% endif %}
+
+      {% if ai_answer.sources %}
+      <h4 class="small fw-bold mt-3">Retrieved source references</h4>
+
+      {% for source in ai_answer.sources %}
+      <div class="border rounded p-2 mb-2">
+        <div class="small fw-semibold">
+          [{{ source.label }}] {{ source.opportunity_title }}
+        </div>
+
+        <div class="small text-muted">
+          Similarity: {{ "%.2f"|format(source.similarity_score) }}
+          {% if source.fetched_at %}
+          · Snapshot: {{ source.fetched_at }}
+          {% endif %}
+        </div>
+
+        {% if source.source_url %}
+        <a href="{{ source.source_url }}" target="_blank"
+           rel="noopener noreferrer" class="small">
+          View official source
+        </a>
+        {% else %}
+        <span class="small text-muted">Source URL unavailable</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
 {% endblock %}

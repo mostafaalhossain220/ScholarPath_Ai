@@ -6,6 +6,14 @@ def _to_float(value):
         return None
 
 
+def _get_value(data, key):
+    """Safely read a field from a dictionary or sqlite3.Row."""
+    try:
+        return data[key]
+    except (KeyError, IndexError, TypeError):
+        return None
+
+
 def _check_minimum(label, user_value, required_value):
     """Compare a student's score with a minimum requirement (CGPA, IELTS)."""
     required = _to_float(required_value)
@@ -70,9 +78,9 @@ def check_eligibility(profile, opportunity):
     The result is advisory: users must confirm details on the official source.
     """
     results = [
-        _check_degree(profile["target_degree"], opportunity["degree_level"]),
-        _check_minimum("CGPA", profile["cgpa"], opportunity["min_cgpa"]),
-        _check_minimum("IELTS", profile["ielts"], opportunity["min_ielts"]),
+        _check_degree(_get_value(profile, "target_degree"), _get_value(opportunity, "degree_level")),
+        _check_minimum("CGPA", _get_value(profile, "cgpa"), _get_value(opportunity, "min_cgpa")),
+        _check_minimum("IELTS", _get_value(profile, "ielts"), _get_value(opportunity, "min_ielts")),
     ]
 
     statuses = [r["status"] for r in results]

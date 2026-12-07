@@ -202,13 +202,20 @@ CATEGORY_RULES = (
         r"closed|no longer|not (currently )?accepting|now open|applications? (are |is )?(open|closed)"
         r"|opens? (on|in)|cancel|suspend|postpone|withdrawn|filled", re.I)),
     ("deadline", re.compile(
-        r"deadline|apply by|closing date|closes|clos(?:e|ing) (?:on|by|at)|due date|application (period|window)|submission date"
-        r"|must be received|no later than", re.I)),
+        r"\b(application )?deadline\s*[:\-]"
+        r"|\bapply by\b|\bclosing date\s*[:\-]?"
+        r"|\bcloses? (on|by|at)\b|\bdue date\s*[:\-]?"
+        r"|\bsubmission date\s*[:\-]?"
+        r"|\bmust be received\b|\bno later than\b", re.I)),
     ("eligibility", re.compile(
-        r"eligib|requirement|cgpa|gpa|ielts|toefl|duolingo|citizen|nationality|degree|qualif"
-        r"|must (have|hold|be)|prerequisite|language|work experience|age limit", re.I)),
+        r"\b(minimum|required|must hold|must have|must be|eligible|"
+        r"eligibility criteria|prerequisite|qualification|cgpa|gpa|"
+        r"ielts|toefl|duolingo|citizen|nationality|degree|work experience|age limit)\b",
+        re.I)),
     ("funding", re.compile(
-        r"fund|stipend|tuition|allowance|waiver|salary|grant|fee|living cost|per month|per year"
+        r"\bfully funded\b|\bfunding (covers|includes|provides|amount|package)\b"
+        r"|\bstipend\b|\btuition\b|\ballowance\b|\bwaiver\b|\bsalary\b"
+        r"|\bgrant\b|\bfee\b|\bliving cost\b|\bper month\b|\bper year\b"
         r"|\b(usd|eur|gbp|sek|jpy|krw)\b|[$€£]", re.I)),
 )
 
