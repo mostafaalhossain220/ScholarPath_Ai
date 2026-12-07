@@ -201,3 +201,22 @@ ON universities (country);
 
 CREATE INDEX IF NOT EXISTS idx_universities_name
 ON universities (name);
+
+-- ---------------------------------------------------------------------------
+-- Application checklist progress
+-- ---------------------------------------------------------------------------
+
+-- Stores completed checklist items per user and opportunity.
+CREATE TABLE IF NOT EXISTS application_checklist_progress (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    opportunity_id INTEGER NOT NULL,
+    item_key TEXT NOT NULL,
+    completed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (user_id, opportunity_id, item_key),
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    FOREIGN KEY (opportunity_id) REFERENCES opportunities (id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_checklist_progress_user_opportunity
+ON application_checklist_progress (user_id, opportunity_id);

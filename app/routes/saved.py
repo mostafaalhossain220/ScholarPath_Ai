@@ -1,9 +1,21 @@
+
 import sqlite3
 
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
 
 from app.db import get_db
 from app.routes.auth import check_csrf, login_required
+from app.services.application import build_checklist
 
 bp = Blueprint("saved", __name__, url_prefix="/saved")
 
@@ -19,6 +31,7 @@ def tracker():
 
     conditions = ["s.user_id = ?"]
     params = [g.user["id"]]
+
     if status in STATUSES:
         conditions.append("s.status = ?")
         params.append(status)
@@ -42,15 +55,20 @@ def tracker():
     ).fetchall()
 
     counts = {s: 0 for s in STATUSES}
+
     for row in db.execute(
         "SELECT status, COUNT(*) AS total FROM saved_opportunities "
-        "WHERE user_id = ? GROUP BY status", (g.user["id"],)
+        "WHERE user_id = ? GROUP BY status",
+        (g.user["id"],),
     ):
         counts[row["status"]] = row["total"]
 
     return render_template(
-        "saved/tracker.html", items=rows, statuses=STATUSES,
-        counts=counts, current=status if status in STATUSES else "",
+        "saved/tracker.html",
+        items=rows,
+        statuses=STATUSES,
+        counts=counts,
+        current=status if status in STATUSES else "",
     )
 
 
@@ -59,8 +77,13 @@ def tracker():
 def add(opportunity_id):
     check_csrf()
     db = get_db()
-    if db.execute("SELECT 1 FROM opportunities WHERE id = ?", (opportunity_id,)).fetchone() is None:
+
+    if db.execute(
+        "SELECT 1 FROM opportunities WHERE id = ?",
+        (opportunity_id,),
+    ).fetchone() is None:
         abort(404)
+
     try:
         db.execute(
             "INSERT INTO saved_opportunities (user_id, opportunity_id) VALUES (?, ?)",
@@ -70,7 +93,10 @@ def add(opportunity_id):
         flash("Saved to your tracker.", "success")
     except sqlite3.IntegrityError:
         flash("You have already saved this opportunity.", "info")
-    return redirect(url_for("opportunities.detail", opportunity_id=opportunity_id))
+
+    return redirect(
+        url_for("opportunities.detail", opportunity_id=opportunity_id)
+    )
 
 
 def get_own_saved_or_404(saved_id):
@@ -79,6 +105,7 @@ def get_own_saved_or_404(saved_id):
         "SELECT id FROM saved_opportunities WHERE id = ? AND user_id = ?",
         (saved_id, g.user["id"]),
     ).fetchone()
+
     if row is None:
         abort(404)
 
@@ -88,21 +115,31 @@ def get_own_saved_or_404(saved_id):
 def update(saved_id):
     check_csrf()
     get_own_saved_or_404(saved_id)
+
     status = request.form.get("status", "")
     note = request.form.get("note", "").strip()
 
     if status not in STATUSES:
         flash("Invalid status.", "danger")
+
     elif len(note) > NOTE_LIMIT:
         flash(f"Note must be {NOTE_LIMIT} characters or fewer.", "danger")
+
     else:
         db = get_db()
+
         db.execute(
-            "UPDATE saved_opportunities SET status = ?, note = ? WHERE id = ? AND user_id = ?",
+            """
+            UPDATE saved_opportunities
+            SET status = ?, note = ?
+            WHERE id = ? AND user_id = ?
+            """,
             (status, note or None, saved_id, g.user["id"]),
         )
+
         db.commit()
         flash("Updated.", "success")
+
     return redirect(url_for("saved.tracker"))
 
 
@@ -111,46 +148,164 @@ def update(saved_id):
 def remove(saved_id):
     check_csrf()
     get_own_saved_or_404(saved_id)
+
     db = get_db()
-    db.execute("DELETE FROM saved_opportunities WHERE id = ? AND user_id = ?",
-               (saved_id, g.user["id"]))
+
+    db.execute(
+        "DELETE FROM saved_opportunities WHERE id = ? AND user_id = ?",
+        (saved_id, g.user["id"]),
+    )
+
     db.commit()
     flash("Removed from your tracker.", "info")
+
     return redirect(url_for("saved.tracker"))
+
+
+@bp.route(
+    "/checklist/<int:opportunity_id>",
+    methods=("POST",),
+)
+@login_required
+def update_checklist_progress(opportunity_id):
+    """Save or remove one completed application checklist item."""
+    check_csrf()
+
+    db = get_db()
+
+    # Verify that the opportunity exists.
+    opportunity = db.execute(
+        "SELECT * FROM opportunities WHERE id = ?",
+        (opportunity_id,),
+    ).fetchone()
+
+    if opportunity is None:
+        abort(404)
+
+    # Read and validate the checklist item.
+    item_key = request.form.get("item_key", "").strip()
+    completed_value = request.form.get("completed", "")
+
+    valid_keys = {
+        item["key"] for item in build_checklist(opportunity)
+    }
+
+    if item_key not in valid_keys:
+        abort(400)
+
+    if completed_value not in ("true", "false"):
+        abort(400)
+
+    completed = completed_value == "true"
+
+    if completed:
+        # Insert once; repeated requests do not create duplicates.
+        db.execute(
+            """
+            INSERT OR IGNORE INTO application_checklist_progress
+                (user_id, opportunity_id, item_key)
+            VALUES (?, ?, ?)
+            """,
+            (g.user["id"], opportunity_id, item_key),
+        )
+    else:
+        # Delete only this user's completed item.
+        db.execute(
+            """
+            DELETE FROM application_checklist_progress
+            WHERE user_id = ?
+              AND opportunity_id = ?
+              AND item_key = ?
+            """,
+            (g.user["id"], opportunity_id, item_key),
+        )
+
+    db.commit()
+
+    completed_count = db.execute(
+        """
+        SELECT COUNT(*)
+        FROM application_checklist_progress
+        WHERE user_id = ?
+          AND opportunity_id = ?
+        """,
+        (g.user["id"], opportunity_id),
+    ).fetchone()[0]
+
+    total_count = len(valid_keys)
+
+    return jsonify({
+        "ok": True,
+        "completed": completed,
+        "completed_count": completed_count,
+        "total_count": total_count,
+    })
 
 
 def _set_status(opportunity_id, status, message):
     """Save the opportunity if needed and set its tracker status."""
     db = get_db()
-    if db.execute("SELECT 1 FROM opportunities WHERE id = ?", (opportunity_id,)).fetchone() is None:
+
+    if db.execute(
+        "SELECT 1 FROM opportunities WHERE id = ?",
+        (opportunity_id,),
+    ).fetchone() is None:
         abort(404)
+
     row = db.execute(
-        "SELECT id, status FROM saved_opportunities WHERE user_id = ? AND opportunity_id = ?",
+        """
+        SELECT id, status
+        FROM saved_opportunities
+        WHERE user_id = ? AND opportunity_id = ?
+        """,
         (g.user["id"], opportunity_id),
     ).fetchone()
+
     if row is None:
         db.execute(
-            "INSERT INTO saved_opportunities (user_id, opportunity_id, status) VALUES (?, ?, ?)",
+            """
+            INSERT INTO saved_opportunities
+                (user_id, opportunity_id, status)
+            VALUES (?, ?, ?)
+            """,
             (g.user["id"], opportunity_id, status),
         )
     else:
-        db.execute("UPDATE saved_opportunities SET status = ? WHERE id = ?", (status, row["id"]))
+        db.execute(
+            "UPDATE saved_opportunities SET status = ? WHERE id = ?",
+            (status, row["id"]),
+        )
+
     db.commit()
     flash(message, "success")
-    return redirect(url_for("opportunities.detail", opportunity_id=opportunity_id) + "#apply")
+
+    return redirect(
+        url_for("opportunities.detail", opportunity_id=opportunity_id)
+        + "#apply"
+    )
 
 
 @bp.route("/start/<int:opportunity_id>", methods=("POST",))
 @login_required
 def start_application(opportunity_id):
-    """'Start my application': save it and mark it as Preparing."""
+    """Start an application and mark it as Preparing."""
     check_csrf()
-    return _set_status(opportunity_id, "preparing", "Added to your tracker as Preparing.")
+
+    return _set_status(
+        opportunity_id,
+        "preparing",
+        "Added to your tracker as Preparing.",
+    )
 
 
 @bp.route("/applied/<int:opportunity_id>", methods=("POST",))
 @login_required
 def mark_applied(opportunity_id):
-    """'I have applied': mark it as Applied in the tracker."""
+    """Mark an opportunity as Applied in the tracker."""
     check_csrf()
-    return _set_status(opportunity_id, "applied", "Marked as Applied in your tracker.")
+
+    return _set_status(
+        opportunity_id,
+        "applied",
+        "Marked as Applied in your tracker.",
+    )

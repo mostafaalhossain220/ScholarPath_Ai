@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}{{ o.title }} | ScholarPath AI{% endblock %}
 
@@ -206,15 +207,47 @@
   {% endif %}
 
   <h3 class="h6 fw-bold mb-2">Application checklist</h3>
-  <ul class="list-unstyled mb-2" data-checklist="opp-{{ o.id }}">
+
+  <ul
+    class="list-unstyled mb-2"
+    data-checklist="opp-{{ o.id }}"
+    data-persistent="{{ 'true' if g.user else 'false' }}"
+    {% if g.user %}
+    data-save-url="{{ url_for('saved.update_checklist_progress', opportunity_id=o.id) }}"
+    data-csrf-token="{{ csrf_token() }}"
+    {% endif %}
+  >
     {% for item in checklist %}
     <li class="form-check mb-1">
-      <input class="form-check-input" type="checkbox" id="chk-{{ item.key }}" data-checklist-item="{{ item.key }}">
-      <label class="form-check-label" for="chk-{{ item.key }}">{{ item.label }}{% if item.note %} <span class="text-muted small">&middot; {{ item.note }}</span>{% endif %}</label>
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="chk-{{ item.key }}"
+        data-checklist-item="{{ item.key }}"
+        {% if item.key in completed_checklist %}checked{% endif %}
+      >
+      <label class="form-check-label" for="chk-{{ item.key }}">
+        {{ item.label }}
+        {% if item.note %}
+        <span class="text-muted small">&middot; {{ item.note }}</span>
+        {% endif %}
+      </label>
     </li>
     {% endfor %}
   </ul>
-  <p class="pick-meta mb-0">Built from this opportunity's listed requirements. Your ticks are kept in this browser only. The official page is the final word on what to submit.</p>
+
+  <div class="d-flex align-items-center justify-content-between gap-2">
+    <p class="pick-meta mb-0" data-checklist-progress>
+      {{ completed_checklist|length if g.user else 0 }} / {{ checklist|length }} completed
+    </p>
+    <span class="small text-muted" data-checklist-status aria-live="polite"></span>
+  </div>
+
+  <p class="pick-meta mt-2 mb-0">
+    Built from this opportunity's listed requirements.
+    Your progress is saved to your account when logged in.
+    The official page is the final word on what to submit.
+  </p>
 </div>
 
 {# ================= PhD research fit ================= #}
