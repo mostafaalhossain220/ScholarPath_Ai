@@ -69,22 +69,25 @@ def extract_text(filename, data):
 
 
 def _pdf_text(data):
-    """Read the PDF's own text layer; fall back to OCR for image-only PDFs."""
-    text = ""
+    """Read the PDF text layer; use OCR only when the PDF is valid but image-only."""
     try:
         from pypdf import PdfReader
         reader = PdfReader(io.BytesIO(data))
+
         if reader.is_encrypted:
             raise CVError("This PDF is password protected.")
+
         pages = reader.pages[:MAX_PDF_PAGES]
-        text = "\n".join((page.extract_text() or "") for page in pages)
+        text = "\\n".join((page.extract_text() or "") for page in pages)
+
     except CVError:
         raise
     except Exception:
-        text = ""   # pypdf missing or failed: try OCR below
+        raise CVError("This PDF could not be read. Try exporting it again or upload a DOCX.") from None
 
     if len(text.strip()) >= MIN_TEXT_CHARS:
         return text
+
     return _pdf_ocr_text(data)
 
 

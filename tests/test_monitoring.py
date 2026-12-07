@@ -73,6 +73,17 @@ def test_deadline_change_is_detected_and_classified():
     assert changes[0]["needs_review"] == 0
 
 
+
+@pytest.mark.parametrize("line", [
+    "More information about the application deadline is available here.",
+    "Eligibility information is available on the website.",
+    "For funding information, contact the department.",
+])
+def test_information_only_lines_are_not_false_classified(line):
+    # A single generic information line is treated as minor noise.
+    assert classify_changes([], [line]) == []
+
+
 def test_several_categories_in_one_change():
     new = edit(PAGE_V1, "Application deadline", "Application deadline: 15 January 2027.")
     new = edit(new, "IELTS", "IELTS overall 7.0 is required for international applicants.")
