@@ -18,6 +18,9 @@ PROFILE_FIELDS = {
     "funding_need": "Funding need",
     "skills": "Skills",
     "research_interests": "Research interests",
+    "current_degree": "Current degree",
+    "graduation_status": "Graduation status",
+    "language_test_status": "Language test status",
 }
 
 # How many days ahead counts as an "approaching" deadline.

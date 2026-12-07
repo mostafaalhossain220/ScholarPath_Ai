@@ -14,12 +14,17 @@ This guide is for students using ScholarPath AI to find fully funded Master's sc
 
 Your password is stored only as a secure hash.
 
+**Forgot your password?** On the log-in screen click **Forgot Password?**, enter your email and open the link you receive. The link works for 30 minutes. This needs email to be set up on the server.
+
 ## 2. Fill in your academic profile
 
 Open **My profile** from the account menu. The more fields you fill in, the better your matches and eligibility checks.
 
 | Field | Example | Used for |
 |---|---|---|
+| Current / last degree | Bachelor's | Your background |
+| Graduation status | Final year | Your background |
+| Language test status | Test taken | Your background |
 | CGPA (4.0 scale) | 3.60 | CGPA requirement check |
 | IELTS | 7.0 | Language requirement check |
 | Target degree | Master's / PhD | Degree-level check and matching |
@@ -52,6 +57,10 @@ Open **Find matches** to see opportunities ranked for your profile. Each result 
 - supporting evidence sentences from the official text, with a source link,
 - for PhD positions, a **research fit** summary.
 
+### AI Evidence Assistant
+
+At the bottom of the matches page you can ask a question, for example *What are the IELTS and CGPA requirements?* You can limit it to one opportunity. The answer cites numbered source passages with links. If it says **Manual Review Required**, some numbers could not be confirmed in the sources. Always check the official page.
+
 ## 6. Opportunity details: eligibility and evidence
 
 Click an opportunity to open its detail page. You will see:
@@ -73,9 +82,14 @@ Click **Save to my tracker** on an opportunity to add it to **Tracker**. In the 
 - set the status (saved, preparing, applied, dropped),
 - write notes,
 - filter by status,
-- remove items.
+- remove items,
+- switch **Tracking on / off** for each item. When it is off you get no change emails for that item; changes made while it was off are not emailed later. The changes are still listed on **Updates**.
 
 Each tracked item also shows when its official page was last checked. If the monitoring found changes, it shows a **"N changes detected"** badge. Click the badge to see the changes on the detail page.
+
+### Application checklist
+
+Each opportunity page has an **Apply** section with a checklist of documents to prepare. Tick items as you finish them; your progress is saved. Use **Start my application** and **I have applied** to update the tracker status. You still apply on the official site.
 
 ## 8. Updates and email alerts
 
@@ -85,7 +99,13 @@ Each tracked item also shows when its official page was last checked. If the mon
   - **New opportunities that match my profile:** only opportunities added after you switch this on. This needs a filled profile.
   - **Send a test email:** checks that email delivery works.
 
+- **How often:** *as soon as changes are found* (after each check) or a **weekly digest** (at most one email every 7 days).
+
 Alerts arrive as one digest email, and the same item is never sent twice. Detected changes are automatic, so always confirm them on the official page.
+
+## University directory
+
+**Universities** lists universities by country with their official websites. It is a directory, not a scholarship list.
 
 ## 9. Light and night mode
 
@@ -102,4 +122,5 @@ Only the information needed for matching is collected. Your profile is never sho
 | "Find matches" is missing from the navbar | The matching module could not load on this server. Ask the administrator to install the requirements. |
 | Eligibility shows "Unclear" | Fill in the missing field (CGPA, IELTS or target degree) in My profile. |
 | No PhD research fit is shown | Add research interests to your profile. Some projects have no description to compare with. |
+| The AI assistant says Ollama is not reachable | The local AI model is not running on the server. Matches and eligibility checks still work. |
 | No test email arrives | Email alerts need SMTP settings on the server. Check your spam folder. |

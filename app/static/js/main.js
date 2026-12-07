@@ -993,7 +993,7 @@ function initPage(firstRun) {
         }
       });
     }, {
-      threshold: 0.12,
+      threshold: 0,
       rootMargin: "0px 0px -40px 0px"
     });
 

@@ -15,7 +15,7 @@
         <span class="chip chip-brand">{{ "PhD" if o.degree_level == "phd" else "Master's" }}</span>
         {% if left is not none %}
           {% if left < 0 %}<span class="chip chip-closed"><i class="bi bi-x-circle"></i> Closed</span>
-          {% elif left <= 14 %}<span class="chip chip-urgent"><i class="bi bi-alarm"></i> {{ left }} {{ "day" if left == 1 else "days" }} left</span>
+          {% elif left <= 14 %}<span class="chip chip-urgent"><i class="bi bi-alarm"></i> {% if left == 0 %}Closes today{% else %}{{ left }} {{ "day" if left == 1 else "days" }} left{% endif %}</span>
           {% else %}<span class="chip chip-soon"><i class="bi bi-hourglass-split"></i> {{ left }} days left</span>{% endif %}
         {% endif %}
         {% if saved %}<span class="chip"><i class="bi bi-bookmark-check-fill text-success"></i> Saved · {{ saved.status|capitalize }}</span>{% endif %}

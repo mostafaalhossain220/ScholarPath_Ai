@@ -124,6 +124,27 @@ def migrate_opportunities_type(db):
         db.execute("PRAGMA foreign_keys = ON")
 
 
+# Columns added after the first release: (table, column, definition).
+ADDED_COLUMNS = (
+    ("profiles", "current_degree", "TEXT"),
+    ("profiles", "graduation_status", "TEXT"),
+    ("profiles", "language_test_status", "TEXT"),
+    ("saved_opportunities", "tracking", "INTEGER NOT NULL DEFAULT 1"),
+    ("saved_opportunities", "tracking_since", "TEXT"),
+    ("alert_preferences", "frequency", "TEXT NOT NULL DEFAULT 'each_check'"),
+    ("alert_preferences", "last_digest_at", "TEXT"),
+)
+
+
+def add_missing_columns(db):
+    """Add newer columns to an existing database without deleting any data."""
+    for table, column, definition in ADDED_COLUMNS:
+        existing = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
+        if column not in existing:
+            db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+    db.commit()
+
+
 def init_db():
     """Run migration and initialize all database tables."""
 
@@ -135,6 +156,8 @@ def init_db():
     # Then create any missing tables and indexes.
     with current_app.open_resource("schema.sql") as f:
         db.executescript(f.read().decode("utf-8"))
+
+    add_missing_columns(db)
 
     # Verify foreign key relationships.
     violations = db.execute("PRAGMA foreign_key_check").fetchall()

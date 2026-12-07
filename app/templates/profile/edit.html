@@ -41,6 +41,20 @@
               {% if errors.target_degree %}<div class="invalid-feedback">{{ errors.target_degree }}</div>{% endif %}
             </div>
           </div>
+          <div class="row g-3 mt-0">
+            {% for name, label in [("current_degree", "Current / last degree"), ("graduation_status", "Graduation status"), ("language_test_status", "Language test status")] %}
+            <div class="col-md-4">
+              <label class="form-label" for="{{ name }}">{{ label }}</label>
+              <select class="form-select {{ 'is-invalid' if errors[name] }}" id="{{ name }}" name="{{ name }}">
+                <option value="">Not provided</option>
+                {% for value, text in select_fields[name].items() %}
+                <option value="{{ value }}" {{ 'selected' if form[name] == value }}>{{ text }}</option>
+                {% endfor %}
+              </select>
+              {% if errors[name] %}<div class="invalid-feedback">{{ errors[name] }}</div>{% endif %}
+            </div>
+            {% endfor %}
+          </div>
         </section>
 
         <section class="form-section">

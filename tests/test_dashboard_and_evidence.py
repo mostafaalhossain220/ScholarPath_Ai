@@ -32,11 +32,12 @@ def set_opportunity(client, opportunity_id, **columns):
 def test_profile_completeness_counts_filled_fields():
     assert profile_completeness(None)[0] == 0
     full = {k: "x" for k in ("target_degree", "field", "cgpa", "ielts", "preferred_countries",
-                             "funding_need", "skills", "research_interests")}
+                             "funding_need", "skills", "research_interests",
+                             "current_degree", "graduation_status", "language_test_status")}
     assert profile_completeness(full) == (100, [])
     half = dict(full, skills="", research_interests=None, ielts=None, cgpa="  ")
     percent, missing = profile_completeness(half)
-    assert percent == 50
+    assert percent == 64       # 7 of 11 fields filled
     assert "Skills" in missing and "CGPA" in missing
 
 

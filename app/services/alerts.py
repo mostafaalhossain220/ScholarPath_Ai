@@ -29,7 +29,7 @@ import re
 import smtplib
 import ssl
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 
 import click
@@ -40,6 +40,11 @@ from app.services.monitoring import CHANGE_LABELS
 
 ALL_CHANGE_TYPES = ("deadline", "eligibility", "funding", "status", "other")
 DEFAULT_CHANGE_TYPES = ("deadline", "eligibility", "funding", "status")
+FREQUENCIES = {
+    "each_check": "As soon as changes are found (after each check)",
+    "weekly": "Weekly digest (at most one email every 7 days)",
+}
+WEEKLY_INTERVAL = timedelta(days=7)
 MAX_ITEMS_PER_EMAIL = 40
 SMTP_TIMEOUT_SECONDS = 20
 TEST_EMAIL_COOLDOWN_SECONDS = 60
@@ -136,11 +141,13 @@ def get_preferences(db, user_id):
     if row is None:
         return {"user_id": user_id, "enabled": 0, "notify_changes": 1, "notify_new_matches": 0,
                 "change_types": ",".join(DEFAULT_CHANGE_TYPES), "enabled_at": None,
-                "match_after_id": 0, "last_test_at": None}
+                "match_after_id": 0, "last_test_at": None,
+                "frequency": "each_check", "last_digest_at": None}
     return dict(row)
 
 
-def save_preferences(db, user_id, enabled, notify_changes, notify_new_matches, change_types, now=None):
+def save_preferences(db, user_id, enabled, notify_changes, notify_new_matches, change_types, now=None,
+                     frequency=None):
     """Store the student's choices. Switching alerts on starts from *now*, so old
     changes and old opportunities are never emailed as if they were new."""
     old = get_preferences(db, user_id)
@@ -152,22 +159,32 @@ def save_preferences(db, user_id, enabled, notify_changes, notify_new_matches, c
         enabled_at = stamp
     if enabled and notify_new_matches and not (old["enabled"] and old["notify_new_matches"]):
         match_after = db.execute("SELECT COALESCE(MAX(id), 0) FROM opportunities").fetchone()[0]
+    if frequency not in FREQUENCIES:
+        frequency = old["frequency"]
     db.execute(
         """
         INSERT INTO alert_preferences
             (user_id, enabled, notify_changes, notify_new_matches, change_types,
-             enabled_at, match_after_id, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             enabled_at, match_after_id, updated_at, frequency)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(user_id) DO UPDATE SET
             enabled = excluded.enabled, notify_changes = excluded.notify_changes,
             notify_new_matches = excluded.notify_new_matches, change_types = excluded.change_types,
             enabled_at = excluded.enabled_at, match_after_id = excluded.match_after_id,
-            updated_at = excluded.updated_at
+            updated_at = excluded.updated_at, frequency = excluded.frequency
         """,
         (user_id, int(bool(enabled)), int(bool(notify_changes)), int(bool(notify_new_matches)),
-         ",".join(change_types), enabled_at, match_after, stamp),
+         ",".join(change_types), enabled_at, match_after, stamp, frequency),
     )
     db.commit()
+
+
+def digest_due(prefs, now=None):
+    """False while a weekly-digest student was emailed less than 7 days ago."""
+    if prefs["frequency"] != "weekly" or not prefs["last_digest_at"]:
+        return True
+    last = datetime.strptime(prefs["last_digest_at"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+    return (now or datetime.now(timezone.utc)) - last >= WEEKLY_INTERVAL
 
 
 def pending_changes(db, prefs):
@@ -183,6 +200,8 @@ def pending_changes(db, prefs):
         JOIN opportunities o ON o.id = c.opportunity_id
         JOIN saved_opportunities s ON s.opportunity_id = c.opportunity_id
                                   AND s.user_id = ? AND s.status != 'dropped'
+                                  AND s.tracking = 1
+                                  AND c.detected_at >= COALESCE(s.tracking_since, '')
         WHERE c.change_type IN ({marks})
           AND c.detected_at >= ?
           AND NOT EXISTS (SELECT 1 FROM alert_log a WHERE a.user_id = ? AND a.kind = 'change'
@@ -332,6 +351,8 @@ def send_pending_alerts(db, mailer=None, now=None, dry_run=False, only_user=None
         params.append(only_user)
     for user in db.execute(sql + " ORDER BY u.id", params).fetchall():
         prefs = get_preferences(db, user["id"])
+        if not digest_due(prefs, now):
+            continue
         changes = pending_changes(db, prefs)
         matches = pending_matches(db, prefs)
         if not changes and not matches:
@@ -358,6 +379,8 @@ def send_pending_alerts(db, mailer=None, now=None, dry_run=False, only_user=None
             _log(db, user["id"], "change", c["id"], "sent", None, now)
         for m in matches:
             _log(db, user["id"], "new_match", m["opportunity"]["id"], "sent", None, now)
+        db.execute("UPDATE alert_preferences SET last_digest_at = ? WHERE user_id = ?",
+                   (_now(now), user["id"]))
         summary["emails_sent"] += 1
         summary["items_sent"] += len(changes) + len(matches)
         db.commit()
@@ -383,6 +406,7 @@ def mark_changes_notified(db):
             SELECT 1 FROM saved_opportunities s
             JOIN alert_preferences p ON p.user_id = s.user_id
             WHERE s.opportunity_id = source_changes.opportunity_id AND s.status != 'dropped'
+              AND s.tracking = 1 AND source_changes.detected_at >= COALESCE(s.tracking_since, '')
               AND p.enabled = 1 AND p.notify_changes = 1 AND p.enabled_at <= source_changes.detected_at
               AND instr(',' || p.change_types || ',', ',' || source_changes.change_type || ',') > 0
               AND NOT EXISTS (SELECT 1 FROM alert_log a2 WHERE a2.user_id = s.user_id

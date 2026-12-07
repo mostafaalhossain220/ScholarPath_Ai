@@ -26,7 +26,7 @@ Before each session, start from a fresh account. Give the participant a short sy
 | T6 | Find the official source and the last-checked date for that opportunity. | The participant points to both. | FR-14, FR-15 |
 | T7 | Say how well your research interests fit the PhD project. | The participant uses the research-fit panel. | FR-10 |
 | T8 | Save the opportunity and set its status to "preparing" with a note. | The item appears in the tracker with that status. | FR-11 |
-| T9 | Switch on email alerts for deadline changes on saved opportunities. | The preferences are saved. | FR-13 |
+| T9 | Switch on a weekly email digest for changes on saved opportunities, then turn tracking off for one saved item. | Both choices are saved. | FR-11, FR-13 |
 | T10 | Switch to night mode and log out. | Both work. | Usability |
 
 ## Results per participant

@@ -24,7 +24,8 @@ def settings():
         elif enabled and notify_changes and not chosen:
             flash("Choose at least one type of change.", "warning")
         else:
-            service.save_preferences(db, g.user["id"], enabled, notify_changes, notify_matches, chosen)
+            service.save_preferences(db, g.user["id"], enabled, notify_changes, notify_matches, chosen,
+                                     frequency=request.form.get("frequency"))
             flash("Email alerts are on." if enabled else "Email alerts are off.", "success")
         return redirect(url_for("alerts.settings"))
 
@@ -32,7 +33,8 @@ def settings():
     return render_template(
         "alerts/settings.html", prefs=prefs, selected=service.parse_change_types(prefs["change_types"]),
         labels=CHANGE_LABELS, types=service.ALL_CHANGE_TYPES, configured=service.mail_configured(),
-        history=service.recent_alerts(db, g.user["id"]))
+        history=service.recent_alerts(db, g.user["id"]),
+        frequencies=service.FREQUENCIES)
 
 
 @bp.route("/test", methods=("POST",))

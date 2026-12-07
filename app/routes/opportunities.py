@@ -77,7 +77,7 @@ def list_opportunities():
                source_url, last_checked
         FROM opportunities
         {where}
-        ORDER BY deadline IS NULL, deadline ASC
+        ORDER BY IFNULL(deadline < date('now', 'localtime'), 0), deadline IS NULL, deadline ASC
         """,
         params,
     ).fetchall()

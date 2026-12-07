@@ -38,7 +38,7 @@ def tracker():
 
     rows = db.execute(
         f"""
-        SELECT s.id, s.status, s.note, o.id AS opportunity_id, o.title, o.provider,
+        SELECT s.id, s.status, s.note, s.tracking, o.id AS opportunity_id, o.title, o.provider,
                o.degree_level, o.country, o.deadline, o.last_checked,
                (SELECT MAX(c.checked_at) FROM source_checks c
                  WHERE c.opportunity_id = o.id
@@ -140,6 +140,34 @@ def update(saved_id):
         db.commit()
         flash("Updated.", "success")
 
+    return redirect(url_for("saved.tracker"))
+
+
+@bp.route("/<int:saved_id>/tracking", methods=("POST",))
+@login_required
+def set_tracking(saved_id):
+    """Switch change alerts for one saved opportunity on or off."""
+    check_csrf()
+    get_own_saved_or_404(saved_id)
+
+    value = request.form.get("tracking", "")
+    if value not in ("0", "1"):
+        abort(400)
+
+    db = get_db()
+    # Switching on again starts from now, so changes made while off are not emailed.
+    db.execute(
+        """
+        UPDATE saved_opportunities
+        SET tracking_since = CASE WHEN ? = 1 AND tracking = 0
+                                  THEN CURRENT_TIMESTAMP ELSE tracking_since END,
+            tracking = ?
+        WHERE id = ? AND user_id = ?
+        """,
+        (int(value), int(value), saved_id, g.user["id"]),
+    )
+    db.commit()
+    flash("Tracking is on." if value == "1" else "Tracking is off for this opportunity.", "success")
     return redirect(url_for("saved.tracker"))
 
 

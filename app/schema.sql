@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS profiles (
     research_interests  TEXT,
     skills              TEXT,
     funding_need        TEXT,
+    current_degree      TEXT,
+    graduation_status   TEXT,
+    language_test_status TEXT,
     updated_at          TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
@@ -58,6 +61,8 @@ CREATE TABLE IF NOT EXISTS saved_opportunities (
     status         TEXT NOT NULL DEFAULT 'saved'
                    CHECK (status IN ('saved', 'preparing', 'applied', 'dropped')),
     note           TEXT,
+    tracking       INTEGER NOT NULL DEFAULT 1,
+    tracking_since TEXT,
     created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (user_id, opportunity_id),
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
@@ -125,6 +130,8 @@ CREATE TABLE IF NOT EXISTS alert_preferences (
     enabled_at         TEXT,
     match_after_id     INTEGER NOT NULL DEFAULT 0,
     last_test_at       TEXT,
+    frequency          TEXT NOT NULL DEFAULT 'each_check',
+    last_digest_at     TEXT,
     updated_at         TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );

@@ -1624,3 +1624,28 @@ main { animation: spPageIn 0.6s var(--sp-ease) both; }
   .detail-hero, .sp-panel, .form-section { padding: 1.2rem; }
   .hero-title { font-size: 2.1rem; }
 }
+
+/* --------------------------------------------------------------------------
+   Layout and readability fixes
+   -------------------------------------------------------------------------- */
+/* Calm the background photo so text placed directly on it stays readable. */
+.sp-bg-veil { background-color: rgba(255, 249, 251, 0.6); }
+[data-theme="dark"] .sp-bg-veil { background-color: rgba(11, 15, 28, 0.45); }
+
+/* Long links and text must wrap instead of widening the page on phones. */
+.row > * { min-width: 0; }
+.evidence-source > * { min-width: 0; max-width: 100%; }
+.reason-box, .sp-source, .evidence-quote { overflow-wrap: anywhere; }
+
+.mini-req { align-items: flex-start; }
+.mini-req > span:last-child { min-width: 0; }
+
+.sp-sources {
+  border: 1px solid var(--sp-hairline);
+  border-radius: var(--sp-r-md);
+  background: var(--sp-surface-sunken);
+  padding: 0.7rem 1rem;
+}
+.sp-sources > summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; color: var(--sp-text-2); }
+.sp-source { border-top: 1px dashed var(--sp-border); padding: 0.7rem 0; }
+#ai-assistant { scroll-margin-top: 90px; }

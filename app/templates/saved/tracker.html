@@ -32,7 +32,7 @@
         <span class="track-pill">{{ item.status|capitalize }}</span>
         <span class="chip">{{ "PhD" if item.degree_level == "phd" else "Master's" }}</span>
         {% if left is not none and 0 <= left <= 14 %}
-          <span class="chip chip-urgent"><i class="bi bi-alarm"></i> {{ left }} {{ "day" if left == 1 else "days" }} left</span>
+          <span class="chip chip-urgent"><i class="bi bi-alarm"></i> {% if left == 0 %}Closes today{% else %}{{ left }} {{ "day" if left == 1 else "days" }} left{% endif %}</span>
         {% elif left is not none and left < 0 %}
           <span class="chip chip-closed">Closed</span>
         {% endif %}
@@ -80,6 +80,14 @@
     </div>
   </form>
 
+  <form method="post" action="{{ url_for('saved.set_tracking', saved_id=item.id) }}" class="m-0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="tracking" value="{{ 0 if item.tracking else 1 }}">
+    <button class="btn btn-sm btn-outline-secondary" type="submit" aria-pressed="{{ 'true' if item.tracking else 'false' }}"
+            title="Email alerts for changes on this opportunity">
+      <i class="bi {{ 'bi-bell-fill' if item.tracking else 'bi-bell-slash' }} me-1"></i>Tracking {{ "on" if item.tracking else "off" }}
+    </button>
+  </form>
   <form method="post" action="{{ url_for('saved.remove', saved_id=item.id) }}" class="mt-2 text-end">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="btn-link-danger" type="submit"><i class="bi bi-trash3 me-1"></i>Remove</button>

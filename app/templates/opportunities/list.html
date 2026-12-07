@@ -110,7 +110,7 @@
       {% elif left < 0 %}
         <span class="chip chip-closed"><i class="bi bi-x-circle"></i> Closed</span>
       {% elif left <= 14 %}
-        <span class="chip chip-urgent"><i class="bi bi-alarm"></i> {{ left }} {{ "day" if left == 1 else "days" }} left</span>
+        <span class="chip chip-urgent"><i class="bi bi-alarm"></i> {% if left == 0 %}Closes today{% else %}{{ left }} {{ "day" if left == 1 else "days" }} left{% endif %}</span>
       {% elif left <= 45 %}
         <span class="chip chip-soon"><i class="bi bi-hourglass-split"></i> {{ left }} days left</span>
       {% else %}

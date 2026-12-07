@@ -45,6 +45,14 @@
           <label class="form-check-label" for="notify_new_matches">New opportunities that match my profile
             <span class="d-block small text-muted">Only opportunities added after you switch this on. Needs a filled profile.</span></label>
         </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="frequency">How often</label>
+          <select class="form-select" id="frequency" name="frequency">
+            {% for value, text in frequencies.items() %}
+            <option value="{{ value }}" {{ 'selected' if prefs.frequency == value }}>{{ text }}</option>
+            {% endfor %}
+          </select>
+        </div>
         <button class="btn btn-sp-sweet px-4 py-2" type="submit"><i class="bi bi-check2 me-1"></i> Save settings</button>
         <a class="btn btn-link" href="{{ url_for('changes.updates') }}">Back to updates</a>
       </section>
