@@ -14,8 +14,8 @@ ScholarPath AI is advisory only. It does **not** predict admission or funding, a
 
 | Area | What it does |
 |---|---|
-| **Accounts** | Register, log in, log out. Passwords are hashed, forms are CSRF-protected, sessions are hardened. |
-| **Academic profile** | Target degree, field, CGPA (4.0 scale), IELTS, preferred countries, funding need, skills, research interests. |
+| **Accounts** | Register, log in, log out, and reset a forgotten password by emailed link (needs SMTP). Passwords are hashed, forms are CSRF-protected, sessions are hardened. |
+| **Academic profile** | Current degree, graduation status, language-test status, target degree, field, CGPA (4.0 scale), IELTS, preferred countries, funding need, skills, research interests. |
 | **Student dashboard** | Profile-completeness ring, count of possible matches, saved/tracked count, deadlines in the next 60 days, top 3 picks for the profile, tracker summary. |
 | **Find opportunities** | Keyword search and filters for degree, country, field, funding (any / fully funded / funding details listed) and deadline. Cards show provider, funding, deadline, source website and last-checked date, with a reminder to confirm on the official page. |
 | **Opportunity & evidence screen** | Full details, a requirement-by-requirement **eligibility check** (Satisfied / Not satisfied / Unclear / Not provided), the official requirement text as evidence, the source URL, last-checked date and a verification warning. |
@@ -23,14 +23,17 @@ ScholarPath AI is advisory only. It does **not** predict admission or funding, a
 | **PhD research fit** | For PhD opportunities, compares the student's research interests and skills with the advertised project text: shared terms, matching skills, the most related project sentences and a strong / moderate / weak label. Shown on the match list and on each PhD detail page. |
 | **CV upload** | Upload a PDF/DOCX/TXT CV; the app extracts profile fields for the student to review, then shows matches based on the CV. |
 | **Source monitoring** | `flask --app run check-sources` re-downloads the official pages (respecting robots.txt), compares them with the stored copy and records deadline / eligibility / funding / status changes. Changes on saved opportunities are listed on the **Updates** page and on each detail page. |
-| **Saved & tracking** | Save opportunities, set status (saved / preparing / applied / dropped) and keep notes. Each tracked item shows when its official page was last checked and how many changes were detected, linking to the details. |
-| **Email alerts** | `/alerts/` page (also in the navbar) to switch on email digests for changes on saved opportunities and new matching opportunities, plus a test email. See *Email alerts and scheduled monitoring* below. |
+| **Saved & tracking** | Save opportunities, set status (saved / preparing / applied / dropped), keep notes and switch tracking (change emails) on or off per item. Each item shows when its official page was last checked and how many changes were detected. |
+| **Application checklist** | Each opportunity page has a "what to prepare" list built from its requirements; progress is saved to the account. ScholarPath does not submit applications. |
+| **AI Evidence Assistant** | On the matches page, ask a question about indexed official pages. Relevant passages are retrieved and a local model (Qwen 2.5 through Ollama) answers with citations; unverified numbers are flagged for manual review. |
+| **Email alerts** | `/alerts/` page (also in the navbar): changes on saved opportunities and new matching opportunities, sent after each check or as a weekly digest, plus a test email. See *Email alerts and scheduled monitoring* below. |
 | **University directory** | `/universities/` lists 10,000+ universities in 200 countries with their official websites. Choose a country or search by name; cards link to verified opportunities when ScholarPath has them. It is a directory, not a scholarship list. Data: `data/universities.csv` (from the MIT-licensed Hipo university-domains-list), loaded with `python import_universities.py`. |
 | **UI** | Light and night mode, soft animated sakura background, scroll-reveal and count-up animations. Respects the system "reduce motion" setting. |
 | **Smooth navigation** | Main pages are preloaded in the background; clicking a link or applying filters swaps only the content area with a fade (`app/static/js/nav.js`), with no full page reload. Forms that change data still do a normal load. |
 
 ### Not built yet
-- Full RAG with a vector index (FAISS/Chroma) and an LLM. Evidence is currently retrieved by keyword/semantic sentence ranking over the stored official text, without an LLM.
+- A dedicated vector index (FAISS/Chroma). RAG passages and embeddings are stored in SQLite and searched directly.
+- A React frontend. The interface uses server-rendered Jinja templates with Bootstrap.
 - Admin / source management page (source configuration, parser failures, review of uncertain changes).
 - Hosted deployment with PostgreSQL.
 
@@ -79,6 +82,35 @@ Then open **http://127.0.0.1:5000**, create an account, fill in **My profile**, 
 `.env`, `instance/` and `*.db` are git-ignored, so each developer has their own local database and secret.
 
 For a step-by-step guide for students, see [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md).
+
+---
+
+## AI Evidence Assistant (optional)
+
+The assistant needs [Ollama](https://ollama.com) running on the same computer:
+
+```bash
+ollama pull qwen2.5:1.5b      # one-time download
+ollama serve                  # skip if the Ollama app is already running
+```
+
+It answers only about pages that have been indexed. Pages are indexed when the source monitor stores a new copy:
+
+```bash
+flask --app run check-sources --id 5     # or without --id for every opportunity
+```
+
+Without Ollama the rest of the app works; the assistant reports that it is not reachable.
+
+---
+
+## Updating an existing database
+
+After pulling new code, run this once before starting the app. It adds missing tables and columns and keeps your data:
+
+```bash
+flask --app run init-db
+```
 
 ---
 
