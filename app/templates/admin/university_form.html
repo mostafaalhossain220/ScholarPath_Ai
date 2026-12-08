@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | ScholarPath AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ page_title }}</h2>
+            <p class="text-muted mb-0">
+                Add or update university directory information.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.university_list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Universities
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">University Name *</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="name"
+                            name="name"
+                            value="{{ request.form.get('name', university.name if university else '') }}"
+                            placeholder="e.g. University of Oxford"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="country" class="form-label">Country *</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="country"
+                            name="country"
+                            value="{{ request.form.get('country', university.country if university else '') }}"
+                            placeholder="e.g. United Kingdom"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="state_province" class="form-label">State / Province</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="state_province"
+                            name="state_province"
+                            value="{{ request.form.get('state_province', university.state_province or '' if university else '') }}"
+                            placeholder="e.g. Oxfordshire"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="website" class="form-label">Official Website</label>
+                        <input
+                            type="url"
+                            class="form-control"
+                            id="website"
+                            name="website"
+                            value="{{ request.form.get('website', university.website or '' if university else '') }}"
+                            placeholder="https://www.university.edu"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="domain" class="form-label">Website Domain</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="domain"
+                            name="domain"
+                            value="{{ request.form.get('domain', university.domain or '' if university else '') }}"
+                            placeholder="university.edu"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="country_code" class="form-label">Country Code</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="country_code"
+                            name="country_code"
+                            maxlength="2"
+                            value="{{ request.form.get('country_code', university.country_code or '' if university else '') }}"
+                            placeholder="e.g. GB, US, DE"
+                        >
+                        <div class="form-text">Use the two-letter ISO country code.</div>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        {% if university %}Update University{% else %}Save University{% endif %}
+                    </button>
+
+                    <a href="{{ url_for('admin.university_list') }}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+                <p class="small text-muted mt-3 mb-0">
+                    * Required fields. Use the official university website whenever possible.
+                </p>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

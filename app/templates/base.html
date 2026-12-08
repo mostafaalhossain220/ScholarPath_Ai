@@ -70,6 +70,9 @@
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('cv.') }}" href="{{ url_for('cv.upload') }}"><i class="bi bi-file-earmark-person"></i> CV upload</a></li>
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('changes.') }}" href="{{ url_for('changes.updates') }}"><i class="bi bi-arrow-repeat"></i> Updates</a></li>
                 <li><a class="sp-nav-link {{ 'active' if ep.startswith('alerts.') }}" href="{{ url_for('alerts.settings') }}"><i class="bi bi-bell"></i> Alerts</a></li>
+                {% if g.user.role == 'admin' %}
+                <li><a class="sp-nav-link {{ 'active' if ep.startswith('admin.') }}" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-shield-lock"></i> Admin Panel</a></li>
+                {% endif %}
               </ul>
               {% else %}
               <ul class="sp-nav-links">
