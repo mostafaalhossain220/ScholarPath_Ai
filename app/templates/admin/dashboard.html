@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | ScholarPath AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Admin Dashboard</h2>
+            <p class="text-muted mb-0">
+                Welcome, {{ current_user["name"] }}. Manage ScholarPath AI.
+            </p>
+        </div>
+        <span class="badge bg-dark fs-6 px-3 py-2">Administrator</span>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        {% set cards = [
+            ("Total Users", stats.total_users, "bi-people", "primary"),
+            ("Students", stats.total_students, "bi-mortarboard", "success"),
+            ("Administrators", stats.total_admins, "bi-shield-check", "dark"),
+            ("Opportunities", stats.total_opportunities, "bi-award", "info"),
+            ("Universities", stats.total_universities, "bi-building", "warning"),
+            ("Saved Applications", stats.total_saved, "bi-bookmark", "secondary"),
+            ("Source Checks", stats.total_source_checks, "bi-arrow-repeat", "primary"),
+            ("Detected Changes", stats.total_changes, "bi-bell", "danger")
+        ] %}
+
+        {% for label, value, icon, color in cards %}
+        <div class="col-6 col-md-4 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted small mb-1">{{ label }}</p>
+                            <h3 class="fw-bold mb-0">{{ value }}</h3>
+                        </div>
+                        <div class="rounded-circle bg-{{ color }} bg-opacity-10 p-3">
+                            <i class="bi {{ icon }} text-{{ color }} fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-lg-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-gear me-2"></i>Management
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('admin.dashboard') }}"
+                       class="list-group-item list-group-item-action">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                    <a href="{{ url_for('opportunities.list_opportunities') }}"
+                       class="list-group-item list-group-item-action">
+                        <i class="bi bi-award me-2"></i>Opportunities
+                    </a>
+                    <a href="{{ url_for('universities.directory') }}"
+                       class="list-group-item list-group-item-action">
+                        <i class="bi bi-building me-2"></i>University Directory
+                    </a>
+                    <a href="{{ url_for('admin.university_list') }}"
+                       class="list-group-item list-group-item-action">
+                        <i class="bi bi-building-gear me-2"></i>University Management
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-info-circle me-2"></i>Admin Overview
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Use the administration area to monitor users,
+                        opportunities, universities and official source updates.
+                    </p>
+                    <div class="alert alert-info mb-0">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Only authenticated administrator accounts can access
+                        protected administration pages.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-12 col-xl-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-people me-2"></i>Recent Users
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                            <tr>
+                                <td>{{ user.name }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>
+                                    {% if user.role == "admin" %}
+                                    <span class="badge bg-dark">Admin</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Student</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-3">
+                                    No users found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-award me-2"></i>Recent Opportunities
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Provider</th>
+                                <th>Country</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_opportunities %}
+                            <tr>
+                                <td>{{ item.title }}</td>
+                                <td>{{ item.provider }}</td>
+                                <td>{{ item.country or "N/A" }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-3">
+                                    No opportunities found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-bell me-2"></i>Recent Source Changes
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Opportunity</th>
+                                <th>Change Type</th>
+                                <th>Summary</th>
+                                <th>Detected At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for change in recent_changes %}
+                            <tr>
+                                <td>{{ change.opportunity_title }}</td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">
+                                        {{ change.change_type }}
+                                    </span>
+                                </td>
+                                <td>{{ change.summary }}</td>
+                                <td>{{ change.detected_at }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">
+                                    No source changes detected yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

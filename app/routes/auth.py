@@ -38,10 +38,12 @@ def is_safe_next(target):
     """Only allow redirects to a plain path on this site."""
     if not target or not target.startswith("/") or target.startswith("//"):
         return False
+
     if "\\" in target or any(
         ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in target
     ):
         return False
+
     parsed = urlparse(target)
     return not parsed.scheme and not parsed.netloc
 
@@ -59,6 +61,7 @@ def get_csrf_token():
     """Return this session's CSRF token (create it once)."""
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(16)
+
     return session["csrf_token"]
 
 
@@ -82,7 +85,33 @@ def login_required(view):
     def wrapped(*args, **kwargs):
         if g.user is None:
             flash("Please log in first.", "warning")
-            return redirect(url_for("auth.login", next=request.path))
+            return redirect(
+                url_for("auth.login", next=request.path)
+            )
+
+        return view(*args, **kwargs)
+
+    return wrapped
+
+
+def admin_required(view):
+    """
+    Allow access only to authenticated admin users.
+
+    This decorator must be used together with login_required.
+    """
+
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if g.user is None:
+            flash("Please log in first.", "warning")
+            return redirect(
+                url_for("auth.login", next=request.path)
+            )
+
+        if g.user["role"] != "admin":
+            abort(403)
+
         return view(*args, **kwargs)
 
     return wrapped
@@ -96,6 +125,7 @@ def validate_password(password, confirm):
         errors["password"] = (
             f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
         )
+
     elif not (
         any(c.isalpha() for c in password)
         and any(c.isdigit() for c in password)
@@ -103,8 +133,11 @@ def validate_password(password, confirm):
         errors["password"] = (
             "Password must contain at least one letter and one number."
         )
+
     elif len(password) > 128:
-        errors["password"] = "Password must be 128 characters or fewer."
+        errors["password"] = (
+            "Password must be 128 characters or fewer."
+        )
 
     if "password" not in errors and password != confirm:
         errors["confirm"] = "Passwords do not match."
@@ -113,16 +146,18 @@ def validate_password(password, confirm):
 
 
 def validate_registration(name, email, password, confirm):
-    """Return a dict of field -> error message. Empty dict means valid."""
+    """Return a dict of field -> error message."""
     errors = {}
 
     if not name:
         errors["name"] = "Name is required."
+
     elif len(name) > 100:
         errors["name"] = "Name must be 100 characters or fewer."
 
     if not email:
         errors["email"] = "Email is required."
+
     elif len(email) > 254 or not EMAIL_PATTERN.match(email):
         errors["email"] = "Enter a valid email address."
 
@@ -136,7 +171,9 @@ def get_reset_token(token):
     if not token or len(token) > 200:
         return None
 
-    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    token_hash = hashlib.sha256(
+        token.encode("utf-8")
+    ).hexdigest()
 
     record = get_db().execute(
         """
@@ -153,8 +190,10 @@ def get_reset_token(token):
 
     try:
         expiry = datetime.fromisoformat(record["expires_at"])
+
         if expiry.tzinfo is None:
             expiry = expiry.replace(tzinfo=timezone.utc)
+
     except (ValueError, TypeError):
         return None
 
@@ -205,12 +244,18 @@ ScholarPath AI Team
 
 @bp.before_app_request
 def load_logged_in_user():
+    """Load the logged-in user's information, including role."""
+
     user_id = session.get("user_id")
     g.user = None
 
     if user_id is not None:
         g.user = get_db().execute(
-            "SELECT id, name, email FROM users WHERE id = ?",
+            """
+            SELECT id, name, email, role
+            FROM users
+            WHERE id = ?
+            """,
             (user_id,),
         ).fetchone()
 
@@ -222,7 +267,11 @@ def register():
     if g.user:
         return redirect(url_for("index"))
 
-    form = {"name": "", "email": ""}
+    form = {
+        "name": "",
+        "email": "",
+    }
+
     errors = {}
 
     if request.method == "POST":
@@ -245,9 +294,15 @@ def register():
             db = get_db()
 
             try:
+                # New registrations always receive student role.
+                # Never accept role from the registration form.
                 db.execute(
                     """
-                    INSERT INTO users (name, email, password_hash)
+                    INSERT INTO users (
+                        name,
+                        email,
+                        password_hash
+                    )
                     VALUES (?, ?, ?)
                     """,
                     (
@@ -256,6 +311,7 @@ def register():
                         generate_password_hash(password),
                     ),
                 )
+
                 db.commit()
 
             except sqlite3.IntegrityError:
@@ -264,7 +320,11 @@ def register():
                 )
 
             else:
-                flash("Account created. Please log in.", "success")
+                flash(
+                    "Account created. Please log in.",
+                    "success",
+                )
+
                 return redirect(url_for("auth.login"))
 
     return render_template(
@@ -279,6 +339,9 @@ def register():
 @bp.route("/login", methods=("GET", "POST"))
 def login():
     if g.user:
+        if g.user["role"] == "admin":
+            return redirect(url_for("admin.dashboard"))
+
         return redirect(url_for("index"))
 
     email = ""
@@ -314,8 +377,17 @@ def login():
             session.clear()
             session["user_id"] = user["id"]
 
+            # Load role to choose the appropriate landing page.
+            logged_in_user = get_db().execute(
+                "SELECT role FROM users WHERE id = ?",
+                (user["id"],),
+            ).fetchone()
+
             if is_safe_next(next_page):
                 return redirect(next_page)
+
+            if logged_in_user["role"] == "admin":
+                return redirect(url_for("admin.dashboard"))
 
             return redirect(url_for("index"))
 
@@ -342,7 +414,10 @@ def forgot_password():
         email = request.form.get("email", "").strip().lower()
 
         if not email or len(email) > 254 or not EMAIL_PATTERN.match(email):
-            flash("Please enter a valid email address.", "danger")
+            flash(
+                "Please enter a valid email address.",
+                "danger",
+            )
 
             return render_template(
                 "auth/forgot_password.html",
@@ -352,7 +427,11 @@ def forgot_password():
         db = get_db()
 
         user = db.execute(
-            "SELECT id, email FROM users WHERE email = ?",
+            """
+            SELECT id, email
+            FROM users
+            WHERE email = ?
+            """,
             (email,),
         ).fetchone()
 
@@ -360,6 +439,7 @@ def forgot_password():
             now = datetime.now(timezone.utc)
 
             token = secrets.token_urlsafe(32)
+
             token_hash = hashlib.sha256(
                 token.encode("utf-8")
             ).hexdigest()
@@ -395,7 +475,10 @@ def forgot_password():
             db.commit()
 
             try:
-                send_password_reset_email(user["email"], token)
+                send_password_reset_email(
+                    user["email"],
+                    token,
+                )
 
             except MailError as error:
                 current_app.logger.warning(
@@ -403,7 +486,7 @@ def forgot_password():
                     error,
                 )
 
-                # Invalidate the token if email delivery failed.
+                # Invalidate token if email delivery failed.
                 db.execute(
                     """
                     UPDATE password_reset_tokens
@@ -416,6 +499,7 @@ def forgot_password():
                         token_hash,
                     ),
                 )
+
                 db.commit()
 
             except Exception:
@@ -435,6 +519,7 @@ def forgot_password():
                         token_hash,
                     ),
                 )
+
                 db.commit()
 
         # Same response whether the account exists or not.
@@ -444,7 +529,9 @@ def forgot_password():
             "info",
         )
 
-        return redirect(url_for("auth.forgot_password"))
+        return redirect(
+            url_for("auth.forgot_password")
+        )
 
     return render_template(
         "auth/forgot_password.html",
@@ -467,7 +554,10 @@ def reset_password(token):
             "Please request a new one.",
             "danger",
         )
-        return redirect(url_for("auth.forgot_password"))
+
+        return redirect(
+            url_for("auth.forgot_password")
+        )
 
     errors = {}
 
@@ -481,6 +571,7 @@ def reset_password(token):
 
         if not errors:
             db = get_db()
+
             now = datetime.now(timezone.utc).isoformat()
 
             # Recheck token inside the update transaction.
@@ -496,6 +587,7 @@ def reset_password(token):
                         "This reset link is invalid or has expired.",
                         "danger",
                     )
+
                     return redirect(
                         url_for("auth.forgot_password")
                     )
@@ -540,7 +632,9 @@ def reset_password(token):
                 "success",
             )
 
-            return redirect(url_for("auth.login"))
+            return redirect(
+                url_for("auth.login")
+            )
 
     return render_template(
         "auth/reset_password.html",
@@ -557,6 +651,9 @@ def logout():
 
     session.clear()
 
-    flash("You have been logged out.", "info")
+    flash(
+        "You have been logged out.",
+        "info",
+    )
 
     return redirect(url_for("index"))

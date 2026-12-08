@@ -26,7 +26,7 @@ def create_app():
     from . import db
     db.init_app(app)
 
-    from .routes import alerts, auth, changes, cv, opportunities, profile, saved, universities
+    from .routes import alerts, auth, changes, cv, opportunities, profile, saved, universities, admin
     app.register_blueprint(auth.bp)
     app.register_blueprint(opportunities.bp)
     app.register_blueprint(profile.bp)
@@ -35,6 +35,7 @@ def create_app():
     app.register_blueprint(cv.bp)
     app.register_blueprint(alerts.bp)
     app.register_blueprint(universities.bp)
+    app.register_blueprint(admin.bp)
 
     # `flask check-sources` command (source monitoring / change detection)
     from .services import monitoring

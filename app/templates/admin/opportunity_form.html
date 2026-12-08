@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | ScholarPath AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">{{ page_title }}</h2>
+            <p class="text-muted mb-0">
+                Enter accurate information from the official opportunity website.
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.opportunities') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Opportunities
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label for="title" class="form-label">Opportunity Title *</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="title"
+                            name="title"
+                            value="{{ request.form.get('title', opportunity.title if opportunity else '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="provider" class="form-label">Provider / University *</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="provider"
+                            name="provider"
+                            value="{{ request.form.get('provider', opportunity.provider if opportunity else '') }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="type" class="form-label">Opportunity Type *</label>
+                        <select class="form-select" id="type" name="type" required>
+                            <option value="">Select type</option>
+                            {% for value in types %}
+                            <option
+                                value="{{ value }}"
+                                {% if request.form.get('type', opportunity.type if opportunity else '') == value %}selected{% endif %}
+                            >
+                                {{ value|replace('_', ' ')|title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="degree_level" class="form-label">Degree Level *</label>
+                        <select class="form-select" id="degree_level" name="degree_level" required>
+                            <option value="">Select degree</option>
+                            {% for value in degrees %}
+                            <option
+                                value="{{ value }}"
+                                {% if request.form.get('degree_level', opportunity.degree_level if opportunity else '') == value %}selected{% endif %}
+                            >
+                                {{ value|title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="field" class="form-label">Study Field</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="field"
+                            name="field"
+                            value="{{ request.form.get('field', opportunity.field or '' if opportunity else '') }}"
+                            placeholder="Computer Science, Engineering, Public Health..."
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="country" class="form-label">Country</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="country"
+                            name="country"
+                            value="{{ request.form.get('country', opportunity.country or '' if opportunity else '') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="funding" class="form-label">Funding</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="funding"
+                            name="funding"
+                            value="{{ request.form.get('funding', opportunity.funding or '' if opportunity else '') }}"
+                            placeholder="Fully funded / Partial / Self-funded"
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="min_cgpa" class="form-label">Minimum CGPA</label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="10"
+                            class="form-control"
+                            id="min_cgpa"
+                            name="min_cgpa"
+                            value="{{ request.form.get('min_cgpa', opportunity.min_cgpa if opportunity and opportunity.min_cgpa is not none else '') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="min_ielts" class="form-label">Minimum IELTS</label>
+                        <input
+                            type="number"
+                            step="0.5"
+                            min="0"
+                            max="10"
+                            class="form-control"
+                            id="min_ielts"
+                            name="min_ielts"
+                            value="{{ request.form.get('min_ielts', opportunity.min_ielts if opportunity and opportunity.min_ielts is not none else '') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="deadline" class="form-label">Application Deadline</label>
+                        <input
+                            type="date"
+                            class="form-control"
+                            id="deadline"
+                            name="deadline"
+                            value="{{ request.form.get('deadline', opportunity.deadline or '' if opportunity else '') }}"
+                        >
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="source_url" class="form-label">Official Source URL *</label>
+                        <input
+                            type="url"
+                            class="form-control"
+                            id="source_url"
+                            name="source_url"
+                            value="{{ request.form.get('source_url', opportunity.source_url if opportunity else '') }}"
+                            placeholder="https://university.edu/..."
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea
+                            class="form-control"
+                            id="description"
+                            name="description"
+                            rows="4"
+                        >{{ request.form.get('description', opportunity.description or '' if opportunity else '') }}</textarea>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="requirements_text" class="form-label">Eligibility / Requirements</label>
+                        <textarea
+                            class="form-control"
+                            id="requirements_text"
+                            name="requirements_text"
+                            rows="5"
+                            placeholder="Academic requirements, language requirements, documents, eligibility..."
+                        >{{ request.form.get('requirements_text', opportunity.requirements_text or '' if opportunity else '') }}</textarea>
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
+                        {% if opportunity %}Update Opportunity{% else %}Save Opportunity{% endif %}
+                    </button>
+
+                    <a href="{{ url_for('admin.opportunities') }}" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+                <p class="small text-muted mt-3 mb-0">
+                    * Required fields. Always verify eligibility, funding and deadlines from the official source.
+                </p>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
